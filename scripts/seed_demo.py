@@ -20,11 +20,19 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def token(client: httpx.Client, user: str, info: dict) -> str:
-    roles = sorted(set(info.get("roles", ["viewer"])) | {"contributor"}) if "admin" not in info.get("roles", []) else ["admin"]
-    r = client.post("/api/v1/auth/dev-token",
-                    json={"user_id": user, "tenant_id": info["tenant"], "roles": roles, "groups": info.get("groups", [])})
+    roles = (
+        sorted(set(info.get("roles", ["viewer"])) | {"contributor"})
+        if "admin" not in info.get("roles", [])
+        else ["admin"]
+    )
+    r = client.post(
+        "/api/v1/auth/dev-token",
+        json={"user_id": user, "tenant_id": info["tenant"], "roles": roles, "groups": info.get("groups", [])},
+    )
     if r.status_code == 404:
-        sys.exit("The dev-token endpoint is disabled. Set AEGIS_AUTH__ENABLE_DEV_TOKEN_ENDPOINT=true (local mode only).")
+        sys.exit(
+            "The dev-token endpoint is disabled. Set AEGIS_AUTH__ENABLE_DEV_TOKEN_ENDPOINT=true (local mode only)."
+        )
     r.raise_for_status()
     return r.json()["access_token"]
 
@@ -44,9 +52,11 @@ def main() -> None:
                 "/api/v1/documents/upload",
                 headers={"Authorization": f"Bearer {tokens[d['owner']]}"},
                 files={"file": (d["file"], data)},
-                data={"visibility": d.get("visibility", "tenant"),
-                      "allowed_groups": ",".join(d.get("allowed_groups", [])),
-                      "tags": ",".join(d.get("tags", []))},
+                data={
+                    "visibility": d.get("visibility", "tenant"),
+                    "allowed_groups": ",".join(d.get("allowed_groups", [])),
+                    "tags": ",".join(d.get("tags", [])),
+                },
             )
             if r.status_code == 409:
                 print(f"skip   {d['tenant']:8} {d['file']} (already there)")
@@ -58,7 +68,9 @@ def main() -> None:
                 print(f"FAILED {d['file']}: HTTP {r.status_code} {r.text[:200]}")
     print("\nDemo users (sign in from the UI with a development token):")
     for u, info in ds["users"].items():
-        print(f"  {u:12} tenant={info['tenant']:8} roles={','.join(info['roles'])} groups={','.join(info.get('groups', []))}")
+        print(
+            f"  {u:12} tenant={info['tenant']:8} roles={','.join(info['roles'])} groups={','.join(info.get('groups', []))}"
+        )
 
 
 if __name__ == "__main__":

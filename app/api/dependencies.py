@@ -18,7 +18,8 @@ log = get_logger("aegis.auth")
 
 
 def get_container(request: Request) -> Container:
-    return request.app.state.container  # type: ignore[no-any-return]
+    container: Container = request.app.state.container
+    return container
 
 
 async def get_principal(request: Request, container: Container = Depends(get_container)) -> Principal:

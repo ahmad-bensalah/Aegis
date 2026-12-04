@@ -5,7 +5,12 @@ from pydantic import ValidationError
 
 from app.core.config import AuthSettings, ChunkingSettings, Settings
 from app.core.exceptions import ValidationFailed
-from app.security.input_validation import clean_text, sanitize_filename, validate_metadata_filters, validate_tags
+from app.security.input_validation import (
+    clean_text,
+    sanitize_filename,
+    validate_metadata_filters,
+    validate_tags,
+)
 
 
 def test_defaults_select_free_local_stack() -> None:
@@ -37,7 +42,9 @@ def test_production_refuses_local_auth_and_dev_tokens() -> None:
         Settings(
             _env_file=None,  # type: ignore[call-arg]
             environment="production",
-            auth=AuthSettings(mode="entra", entra_tenant_id="t", entra_audience="a", enable_dev_token_endpoint=True),
+            auth=AuthSettings(
+                mode="entra", entra_tenant_id="t", entra_audience="a", enable_dev_token_endpoint=True
+            ),
         )
 
 

@@ -76,8 +76,12 @@ def test_neutralize_and_wrapper_escape() -> None:
 
 # --- data protection ------------------------------------------------------------------------
 def test_redaction_of_logs() -> None:
-    event = {"msg": "call with Bearer abcdefghijklmnop", "api_key": "sk-123", "nested": {"password": "x"},
-             "text": "key sk-ABCDEFGHIJKLMNOPQRSTUV and mail a@b.io"}
+    event = {
+        "msg": "call with Bearer abcdefghijklmnop",
+        "api_key": "sk-123",
+        "nested": {"password": "x"},
+        "text": "key sk-ABCDEFGHIJKLMNOPQRSTUV and mail a@b.io",
+    }
     out = redact_mapping(event)
     assert out["api_key"] == "[REDACTED]" and out["nested"]["password"] == "[REDACTED]"
     assert "abcdefghijklmnop" not in out["msg"]
@@ -107,24 +111,58 @@ def test_local_jwt_rejects_tampering_expiry_and_alg_none() -> None:
     auth = _local()
     with pytest.raises(AuthenticationError):
         auth.verify(auth.issue(user_id="u", tenant_id="t", ttl_seconds=-120))
-    forged = jwt.encode({"sub": "u", "tid": "t", "iss": "aegis-local", "aud": "aegis-api", "iat": 0,
-                         "exp": int(time.time()) + 60}, "wrong-secret-" + "y" * 40, algorithm="HS256")
+    forged = jwt.encode(
+        {
+            "sub": "u",
+            "tid": "t",
+            "iss": "aegis-local",
+            "aud": "aegis-api",
+            "iat": 0,
+            "exp": int(time.time()) + 60,
+        },
+        "wrong-secret-" + "y" * 40,
+        algorithm="HS256",
+    )
     with pytest.raises(AuthenticationError):
         auth.verify(forged)
-    unsigned = jwt.encode({"sub": "u", "tid": "t", "iss": "aegis-local", "aud": "aegis-api", "iat": 0,
-                           "exp": int(time.time()) + 60}, key=None, algorithm="none")
+    unsigned = jwt.encode(
+        {
+            "sub": "u",
+            "tid": "t",
+            "iss": "aegis-local",
+            "aud": "aegis-api",
+            "iat": 0,
+            "exp": int(time.time()) + 60,
+        },
+        key=None,
+        algorithm="none",
+    )
     with pytest.raises(AuthenticationError):
         auth.verify(unsigned)
-    no_tenant = jwt.encode({"sub": "u", "iss": "aegis-local", "aud": "aegis-api", "iat": 0,
-                            "exp": int(time.time()) + 60}, TEST_SECRET, algorithm="HS256")
+    no_tenant = jwt.encode(
+        {"sub": "u", "iss": "aegis-local", "aud": "aegis-api", "iat": 0, "exp": int(time.time()) + 60},
+        TEST_SECRET,
+        algorithm="HS256",
+    )
     with pytest.raises(AuthenticationError):
         auth.verify(no_tenant)
 
 
 def test_unknown_roles_do_not_escalate() -> None:
     auth = _local()
-    token = jwt.encode({"sub": "u", "tid": "t", "iss": "aegis-local", "aud": "aegis-api", "iat": int(time.time()),
-                        "exp": int(time.time()) + 60, "roles": ["superuser", "root"]}, TEST_SECRET, algorithm="HS256")
+    token = jwt.encode(
+        {
+            "sub": "u",
+            "tid": "t",
+            "iss": "aegis-local",
+            "aud": "aegis-api",
+            "iat": int(time.time()),
+            "exp": int(time.time()) + 60,
+            "roles": ["superuser", "root"],
+        },
+        TEST_SECRET,
+        algorithm="HS256",
+    )
     assert auth.verify(token).roles == frozenset({Role.VIEWER})
 
 
@@ -158,14 +196,26 @@ def test_entra_token_validation() -> None:
     settings = AuthSettings(mode="entra", entra_tenant_id="tid-1", entra_audience="api://aegis")
     auth = EntraIDAuthenticator(settings, jwks_client=_FakeJWKS(key))  # type: ignore[arg-type]
     now = int(time.time())
-    claims = {"iss": "https://login.microsoftonline.com/tid-1/v2.0", "aud": "api://aegis", "iat": now, "exp": now + 300,
-              "oid": "user-oid", "tid": "tid-1", "roles": ["Aegis.Contributor"], "name": "Test User"}
+    claims = {
+        "iss": "https://login.microsoftonline.com/tid-1/v2.0",
+        "aud": "api://aegis",
+        "iat": now,
+        "exp": now + 300,
+        "oid": "user-oid",
+        "tid": "tid-1",
+        "roles": ["Aegis.Contributor"],
+        "name": "Test User",
+    }
     p = auth.verify(jwt.encode(claims, key, algorithm="RS256"))
     assert p.user_id == "user-oid" and p.tenant_id == "tid-1" and p.has_role(Role.CONTRIBUTOR)
     with pytest.raises(AuthenticationError):
         auth.verify(jwt.encode({**claims, "aud": "api://other"}, key, algorithm="RS256"))
     with pytest.raises(AuthenticationError):
-        auth.verify(jwt.encode({**claims, "iss": "https://login.microsoftonline.com/evil/v2.0"}, key, algorithm="RS256"))
+        auth.verify(
+            jwt.encode(
+                {**claims, "iss": "https://login.microsoftonline.com/evil/v2.0"}, key, algorithm="RS256"
+            )
+        )
     other_key = rsa.generate_private_key(public_exponent=65537, key_size=2048)
     with pytest.raises(AuthenticationError):
         auth.verify(jwt.encode(claims, other_key, algorithm="RS256"))

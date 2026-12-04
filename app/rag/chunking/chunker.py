@@ -42,7 +42,9 @@ def chunk_words(text: str, chunk_size: int, overlap: int) -> list[str]:
     return chunks
 
 
-def chunk_document(document_id: str, doc: ExtractedDocument, chunk_size: int, overlap: int) -> list[TextChunk]:
+def chunk_document(
+    document_id: str, doc: ExtractedDocument, chunk_size: int, overlap: int
+) -> list[TextChunk]:
     out: list[TextChunk] = []
     for page in doc.pages:
         for piece in chunk_words(page.text, chunk_size, overlap):

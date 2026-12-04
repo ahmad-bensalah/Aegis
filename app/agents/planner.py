@@ -74,7 +74,9 @@ def _placeholder_args(args: dict[str, Any]) -> dict[str, Any]:
     return out
 
 
-def check_plan(plan: ResearchPlan, registry: ToolRegistry, principal: Principal, max_items: int = MAX_PLAN_ITEMS) -> list[str]:
+def check_plan(
+    plan: ResearchPlan, registry: ToolRegistry, principal: Principal, max_items: int = MAX_PLAN_ITEMS
+) -> list[str]:
     problems: list[str] = []
     if plan.needs_retrieval and not plan.steps:
         problems.append("the plan is empty")
@@ -109,7 +111,9 @@ def check_plan(plan: ResearchPlan, registry: ToolRegistry, principal: Principal,
             spec.input_model.model_validate(_placeholder_args(step.args))
         except ValidationError as exc:
             for e in exc.errors()[:3]:
-                problems.append(f"{step.id}: {step.tool}.{'.'.join(map(str, e['loc'])) or 'args'}: {e['msg']}")
+                problems.append(
+                    f"{step.id}: {step.tool}.{'.'.join(map(str, e['loc'])) or 'args'}: {e['msg']}"
+                )
         tool_of[step.id] = step.tool
     return problems
 
@@ -133,9 +137,13 @@ def mentioned_documents(task: str, docs: list[DocumentRecord]) -> list[DocumentR
 
 
 # --- rule-based planner -----------------------------------------------------------------
-_SMALL_TALK = re.compile(r"^\s*(hi|hello|hey|thanks|thank you|good (morning|evening)|who are you|what can you do)\b", re.I)
+_SMALL_TALK = re.compile(
+    r"^\s*(hi|hello|hey|thanks|thank you|good (morning|evening)|who are you|what can you do)\b", re.I
+)
 _DELETE = re.compile(r"\b(delete|remove|erase)\b", re.I)
-_METADATA = re.compile(r"\b(metadata|uploaded|upload date|who (uploaded|owns)|how many pages|page count|file size)\b", re.I)
+_METADATA = re.compile(
+    r"\b(metadata|uploaded|upload date|who (uploaded|owns)|how many pages|page count|file size)\b", re.I
+)
 _COMPARE = re.compile(r"\b(compare|comparison|differences?|differ|versus|vs\.?|contrast)\b", re.I)
 _SUMMARY = re.compile(r"\b(summar(y|ise|ize)|overview|tl;?dr)\b", re.I)
 
@@ -159,8 +167,12 @@ class RulePlanner:
         if _DELETE.search(task) and docs:
             return ResearchPlan(
                 steps=[
-                    PlanStep(id="s1", goal=f"Ask to delete {docs[0].name}", tool="request_document_deletion",
-                             args={"document_id": ids[0], "reason": task[:300]})
+                    PlanStep(
+                        id="s1",
+                        goal=f"Ask to delete {docs[0].name}",
+                        tool="request_document_deletion",
+                        args={"document_id": ids[0], "reason": task[:300]},
+                    )
                 ],
                 needs_retrieval=False,
                 rationale="deletion request for a named document; needs approval",
@@ -168,8 +180,12 @@ class RulePlanner:
         if _METADATA.search(task) and docs:
             return ResearchPlan(
                 steps=[
-                    PlanStep(id=f"s{i}", goal=f"Metadata of {d.name}", tool="get_document_metadata",
-                             args={"document_id": d.id})
+                    PlanStep(
+                        id=f"s{i}",
+                        goal=f"Metadata of {d.name}",
+                        tool="get_document_metadata",
+                        args={"document_id": d.id},
+                    )
                     for i, d in enumerate(docs[:4], start=1)
                 ],
                 needs_retrieval=False,
@@ -178,16 +194,31 @@ class RulePlanner:
         if _COMPARE.search(task):
             if len(ids) >= 2:
                 return ResearchPlan(
-                    steps=[PlanStep(id="s1", goal="Compare the named documents", tool="compare_documents",
-                                    args={"document_ids": ids[:4], "aspect": task[:300]})],
+                    steps=[
+                        PlanStep(
+                            id="s1",
+                            goal="Compare the named documents",
+                            tool="compare_documents",
+                            args={"document_ids": ids[:4], "aspect": task[:300]},
+                        )
+                    ],
                     rationale="comparison between named documents",
                 )
             return ResearchPlan(
                 steps=[
-                    PlanStep(id="s1", goal="Find documents about the topic", tool="search_documents",
-                             args={"query": task[:500], "top_k": 8}),
-                    PlanStep(id="s2", goal="Compare the documents found", tool="compare_documents",
-                             args={"document_ids": "$s1.document_ids", "aspect": task[:300]}, depends_on=["s1"]),
+                    PlanStep(
+                        id="s1",
+                        goal="Find documents about the topic",
+                        tool="search_documents",
+                        args={"query": task[:500], "top_k": 8},
+                    ),
+                    PlanStep(
+                        id="s2",
+                        goal="Compare the documents found",
+                        tool="compare_documents",
+                        args={"document_ids": "$s1.document_ids", "aspect": task[:300]},
+                        depends_on=["s1"],
+                    ),
                 ],
                 rationale="comparison without named documents: search first, then compare what was found",
             )
@@ -197,9 +228,16 @@ class RulePlanner:
                 search_args["document_ids"] = ids[:10]
             return ResearchPlan(
                 steps=[
-                    PlanStep(id="s1", goal="Find the relevant passages", tool="search_documents", args=search_args),
-                    PlanStep(id="s2", goal="Summarize them", tool="summarize_sources",
-                             args={"chunk_ids": "$s1.chunk_ids", "focus": task[:300]}, depends_on=["s1"]),
+                    PlanStep(
+                        id="s1", goal="Find the relevant passages", tool="search_documents", args=search_args
+                    ),
+                    PlanStep(
+                        id="s2",
+                        goal="Summarize them",
+                        tool="summarize_sources",
+                        args={"chunk_ids": "$s1.chunk_ids", "focus": task[:300]},
+                        depends_on=["s1"],
+                    ),
                 ],
                 rationale="summary request",
             )
@@ -208,7 +246,9 @@ class RulePlanner:
             args: dict[str, Any] = {"query": q[:500], "top_k": 5}
             if ids:
                 args["document_ids"] = ids[:10]
-            steps.append(PlanStep(id=f"s{i}", goal=f"Find evidence for: {q[:120]}", tool="search_documents", args=args))
+            steps.append(
+                PlanStep(id=f"s{i}", goal=f"Find evidence for: {q[:120]}", tool="search_documents", args=args)
+            )
         return ResearchPlan(steps=steps, rationale="one search per sub-question")
 
 
@@ -247,14 +287,18 @@ def _tool_catalog(registry: ToolRegistry, principal: Principal) -> str:
 
 
 class Planner:
-    def __init__(self, llm: LLMProvider | None, registry: ToolRegistry, repo: DocumentRepository, tries: int = 3):
+    def __init__(
+        self, llm: LLMProvider | None, registry: ToolRegistry, repo: DocumentRepository, tries: int = 3
+    ):
         self.llm = llm
         self.registry = registry
         self.repo = repo
         self.rules = RulePlanner(repo)
         self.tries = tries
 
-    def plan(self, principal: Principal, task: str, memory_context: str = "") -> tuple[ResearchPlan, list[str]]:
+    def plan(
+        self, principal: Principal, task: str, memory_context: str = ""
+    ) -> tuple[ResearchPlan, list[str]]:
         """Return (plan, notes). Notes record fallbacks so the run trace shows them."""
         notes: list[str] = []
         if self.llm is not None:
@@ -293,7 +337,9 @@ class Planner:
                 ChatMessage(role="assistant", content=resp.content or ""),
                 ChatMessage(
                     role="user",
-                    content="The plan check failed:\n- " + "\n- ".join(problems[:10]) + "\nWrite the corrected plan.",
+                    content="The plan check failed:\n- "
+                    + "\n- ".join(problems[:10])
+                    + "\nWrite the corrected plan.",
                 ),
             ]
         raise RuntimeError("plan failed its check: " + "; ".join(problems[:5]))

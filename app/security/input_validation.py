@@ -14,7 +14,9 @@ _SAFE_FILENAME = re.compile(r"[^A-Za-z0-9._ -]")
 
 # Metadata keys a user may filter on. Security fields (tenant_id, owner_id, visibility,
 # allowed_*) are deliberately absent: they are set by the server, never by the request.
-FILTERABLE_METADATA = frozenset({"document_id", "document_name", "source", "content_type", "tags", "page_number"})
+FILTERABLE_METADATA = frozenset(
+    {"document_id", "document_name", "source", "content_type", "tags", "page_number"}
+)
 RESERVED_METADATA = frozenset(
     {"tenant_id", "owner_id", "visibility", "allowed_users", "allowed_groups", "chunk_id", "ingested_at"}
 )

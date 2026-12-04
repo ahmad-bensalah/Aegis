@@ -1,7 +1,7 @@
 """Start the Aegis MCP server.
 
-    python -m app.mcp --transport streamable-http        # http://127.0.0.1:8001/mcp
-    AEGIS_MCP_TOKEN=<jwt> python -m app.mcp --transport stdio
+python -m app.mcp --transport streamable-http        # http://127.0.0.1:8001/mcp
+AEGIS_MCP_TOKEN=<jwt> python -m app.mcp --transport stdio
 """
 
 from __future__ import annotations

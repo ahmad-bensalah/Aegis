@@ -14,7 +14,9 @@ from pydantic import BaseModel, Field, model_validator
 
 from app.security.principal import Role
 
-Category = Literal["single_doc", "multi_doc", "no_answer", "ambiguous", "exact_attribution", "injection", "access_control"]
+Category = Literal[
+    "single_doc", "multi_doc", "no_answer", "ambiguous", "exact_attribution", "injection", "access_control"
+]
 
 
 class EvalUser(BaseModel):

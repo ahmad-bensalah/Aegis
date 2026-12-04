@@ -14,8 +14,8 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from app.core.config import get_settings  # noqa: E402
-from app.security.authentication import LocalJWTAuthenticator  # noqa: E402
+from app.core.config import get_settings
+from app.security.authentication import LocalJWTAuthenticator
 
 
 def main() -> None:
@@ -31,7 +31,11 @@ def main() -> None:
         sys.exit("dev tokens only work with AEGIS_AUTH__MODE=local")
     auth = LocalJWTAuthenticator(settings.auth)
     ttl = a.ttl_minutes * 60 if a.ttl_minutes else None
-    print(auth.issue(user_id=a.user, tenant_id=a.tenant, roles=a.role or ["viewer"], groups=a.group, ttl_seconds=ttl))
+    print(
+        auth.issue(
+            user_id=a.user, tenant_id=a.tenant, roles=a.role or ["viewer"], groups=a.group, ttl_seconds=ttl
+        )
+    )
 
 
 if __name__ == "__main__":

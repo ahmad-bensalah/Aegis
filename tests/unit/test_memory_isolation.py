@@ -36,7 +36,9 @@ def test_memory_is_wrapped_as_untrusted_in_prompts(container: Container) -> None
     assert "<untrusted_document" in ctx
 
 
-def test_runs_are_visible_to_owner_and_tenant_admin_only(container: Container, seeded: dict[str, str]) -> None:
+def test_runs_are_visible_to_owner_and_tenant_admin_only(
+    container: Container, seeded: dict[str, str]
+) -> None:
     from app.security.principal import Role
 
     alice = principal("alice", "tenant-a", Role.CONTRIBUTOR)

@@ -148,7 +148,9 @@ class IngestionService:
             }
             if existing is not None:
                 self.store.delete_document(principal.tenant_id, doc_id)
-                self.repo.replace_chunks(doc_id, principal.tenant_id, chunk_rows, version=existing.version + 1, **fields)
+                self.repo.replace_chunks(
+                    doc_id, principal.tenant_id, chunk_rows, version=existing.version + 1, **fields
+                )
                 record = self.repo.get_for_tenant(principal.tenant_id, doc_id)
                 assert record is not None
             else:
@@ -198,18 +200,25 @@ class IngestionService:
     def delete(self, principal: Principal, doc_id: str) -> None:
         # Contributors may delete their own documents (checked below); admins any in the tenant.
         if not (
-            has_permission(principal, Permission.DOCUMENTS_DELETE) or has_permission(principal, Permission.DOCUMENTS_WRITE)
+            has_permission(principal, Permission.DOCUMENTS_DELETE)
+            or has_permission(principal, Permission.DOCUMENTS_WRITE)
         ):
             raise AuthorizationError("Missing permission: documents:write")
-        doc =self.repo.get_for_tenant(principal.tenant_id, doc_id)
+        doc = self.repo.get_for_tenant(principal.tenant_id, doc_id)
         if doc is None:
             raise NotFoundError("Document not found")
         if not can_delete_document(principal, doc):
             self.audit.record(
-                "document.delete_denied", principal=principal, outcome="denied", resource_type="document", resource_id=doc_id
+                "document.delete_denied",
+                principal=principal,
+                outcome="denied",
+                resource_type="document",
+                resource_id=doc_id,
             )
             raise AuthorizationError("You cannot delete this document")
         self.store.delete_document(principal.tenant_id, doc_id)
         self.repo.delete(principal.tenant_id, doc_id)
         self.keyword_index.invalidate(principal.tenant_id)
-        self.audit.record("document.deleted", principal=principal, resource_type="document", resource_id=doc_id)
+        self.audit.record(
+            "document.deleted", principal=principal, resource_type="document", resource_id=doc_id
+        )

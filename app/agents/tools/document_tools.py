@@ -66,7 +66,11 @@ def _passage(h: ScoredChunk, max_chars: int = 400) -> Passage:
 def _citations(answer: RAGAnswer) -> list[CitationOut]:
     return [
         CitationOut(
-            marker=c.marker, chunk_id=c.chunk_id, document_name=c.document_name, page_number=c.page_number, quote=c.quote
+            marker=c.marker,
+            chunk_id=c.chunk_id,
+            document_name=c.document_name,
+            page_number=c.page_number,
+            quote=c.quote,
         )
         for c in answer.citations
     ]
@@ -90,7 +94,6 @@ class SearchDocumentsInput(ToolInput):
 
     @model_validator(mode="after")
     def _ids(self) -> SearchDocumentsInput:
-
 
         for d in self.document_ids or []:
             if not re.fullmatch(DOC_ID, d):
@@ -161,7 +164,6 @@ class SummarizeSourcesInput(ToolInput):
     @model_validator(mode="after")
     def _ids(self) -> SummarizeSourcesInput:
 
-
         for c in self.chunk_ids:
             if not re.fullmatch(CHUNK_ID, c):
                 raise ValueError(f"invalid chunk id: {c[:50]}")
@@ -177,7 +179,11 @@ class AnswerOutput(ToolOutput):
 
 def _readable_chunks(ctx: ToolContext, chunk_ids: list[str]) -> list[ScoredChunk]:
     allowed = set(ctx.services.repo.readable_ids(ctx.principal))
-    chunks = [c for c in ctx.services.repo.chunks_by_ids(ctx.principal.tenant_id, chunk_ids) if c.document_id in allowed]
+    chunks = [
+        c
+        for c in ctx.services.repo.chunks_by_ids(ctx.principal.tenant_id, chunk_ids)
+        if c.document_id in allowed
+    ]
     pipeline = ctx.services.pipeline
     hits = [ScoredChunk(chunk=c, score=1.0, scores={"selected": 1.0}) for c in chunks]
     # Same containment as retrieval: redact instruction-like spans before the model sees them.
@@ -193,7 +199,10 @@ def summarize_sources(ctx: ToolContext, args: SummarizeSourcesInput) -> ToolResu
     question = f"Summarize what these sources say{f' about: {args.focus}' if args.focus else ''}."
     answer = ctx.services.generator.answer(question, hits, min_evidence_score=0.0)
     out = AnswerOutput(
-        answer=answer.answer, answered=answer.answered, citations=_citations(answer), generation_mode=answer.generation_mode
+        answer=answer.answer,
+        answered=answer.answered,
+        citations=_citations(answer),
+        generation_mode=answer.generation_mode,
     )
     return ToolResult(output=out, evidence=hits, answer=answer)
 
@@ -205,7 +214,6 @@ class CompareDocumentsInput(ToolInput):
 
     @model_validator(mode="after")
     def _ids(self) -> CompareDocumentsInput:
-
 
         if len(set(self.document_ids)) != len(self.document_ids):
             raise ValueError("document_ids must be different documents")
@@ -234,10 +242,14 @@ def compare_documents(ctx: ToolContext, args: CompareDocumentsInput) -> ToolResu
         hits, _ = ctx.services.pipeline.retrieve(
             ctx.principal, args.aspect, options=RetrievalOptions(top_k=3), filters={"document_id": [doc.id]}
         )
-        per_doc.append(DocumentFindings(document_id=doc.id, document_name=doc.name, passages=[_passage(h) for h in hits]))
+        per_doc.append(
+            DocumentFindings(document_id=doc.id, document_name=doc.name, passages=[_passage(h) for h in hits])
+        )
         evidence.extend(hits)
     names = ", ".join(d.document_name for d in per_doc)
-    question = f"Compare {names} on this aspect: {args.aspect}. State what each document says and where they differ."
+    question = (
+        f"Compare {names} on this aspect: {args.aspect}. State what each document says and where they differ."
+    )
     evidence.sort(key=lambda h: h.score, reverse=True)
     answer = ctx.services.generator.answer(question, evidence)
     out = CompareDocumentsOutput(
@@ -305,7 +317,8 @@ def get_document_metadata(ctx: ToolContext, args: GetDocumentMetadataInput) -> T
         version=doc.version,
         uploaded_at=doc.created_at.isoformat(),
         uploaded_by=doc.owner_id,
-        flagged_for_injection=doc.injection_score >= ctx.services.settings.security.injection_redact_threshold,
+        flagged_for_injection=doc.injection_score
+        >= ctx.services.settings.security.injection_redact_threshold,
         document_ids=[doc.id],
     )
     return ToolResult(output=out)

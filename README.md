@@ -9,7 +9,9 @@ without leaking one team's files to another and without obeying instructions hid
 ![FastAPI](https://img.shields.io/badge/FastAPI-0.165-009688?logo=fastapi&logoColor=white)
 ![LangGraph](https://img.shields.io/badge/agents-LangGraph-1C3C3C)
 ![MCP](https://img.shields.io/badge/MCP-server-6E56CF)
-![Tests](https://img.shields.io/badge/tests-151%20passing-2E7D32)
+[![CI](https://github.com/ahmad-bensalah/Aegis/actions/workflows/ci.yml/badge.svg)](https://github.com/ahmad-bensalah/Aegis/actions/workflows/ci.yml)
+[![CD](https://github.com/ahmad-bensalah/Aegis/actions/workflows/cd.yml/badge.svg)](https://github.com/ahmad-bensalah/Aegis/actions/workflows/cd.yml)
+![Tests](https://img.shields.io/badge/tests-152%20passing-2E7D32)
 ![License](https://img.shields.io/badge/license-MIT%20%2B%20non--commercial%20parts-lightgrey)
 
 <img src="docs/screenshots/03_ask_with_citations.png" alt="An answer built from two documents, each claim linked to a verified quote" width="900">
@@ -77,6 +79,13 @@ so those files are never scored, ranked or quoted, not merely hidden in the UI.
 </tr>
 </table>
 
+<img src="docs/screenshots/09_langgraph_workflow.png" alt="The agent's LangGraph workflow with the last run's path highlighted" width="900">
+
+The agent is a LangGraph state machine: **guard → plan → act (loop) → synthesize**. The
+console draws it from the compiled graph itself (`graph.get_graph()`, also served at
+`GET /api/v1/agents/workflow`) and highlights the path each run took. Dashed edges are
+conditional routes; a run resumed after an approval re-enters at `act`.
+
 ### Measured, not just demoed
 
 <table>
@@ -143,6 +152,19 @@ Run the tests (offline, about 5 seconds):
 
 ```bash
 pytest
+```
+
+## CI/CD
+
+| Workflow | Runs on | What it does |
+|---|---|---|
+| [CI](.github/workflows/ci.yml) | every push and pull request | ruff (lint + format), mypy, pytest on Python 3.11 and 3.12 with coverage, offline evaluation with regression check against a baseline, Bandit, pip-audit, Docker build with a non-root check and a `/health` + `/ready` smoke test |
+| [CD](.github/workflows/cd.yml) | push to `main`, tags `v*` | builds the image and publishes it to GitHub Container Registry (`ghcr.io/ahmad-bensalah/aegis:latest`, `:sha-…`, `:<version>`); optional job deploys to Azure Container Apps with OIDC when the repository variable `AZURE_DEPLOY=true` |
+
+Pull the published image:
+
+```bash
+docker pull ghcr.io/ahmad-bensalah/aegis:latest
 ```
 
 ## How it works
@@ -310,7 +332,7 @@ app/
   storage/      SQLAlchemy models and tenant-scoped repositories
 frontend/       Streamlit console
 data/eval/      synthetic evaluation set (invented companies)
-tests/          151 offline tests (unit + API + MCP)
+tests/          152 offline tests (unit + API + MCP), 87% line coverage
 scripts/        demo seeding, dev tokens, evaluation, screenshots, curl examples
 infra/azure/    Bicep template
 docs/           design documents

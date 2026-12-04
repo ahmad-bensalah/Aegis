@@ -48,7 +48,9 @@ class BM25KeywordIndex:
             self._indexes[tenant_id] = idx
         return idx
 
-    def search(self, tenant_id: str, query: str, *, k: int, document_ids: list[str]) -> list[tuple[str, str, float]]:
+    def search(
+        self, tenant_id: str, query: str, *, k: int, document_ids: list[str]
+    ) -> list[tuple[str, str, float]]:
         """Return (chunk_id, document_id, raw_bm25_score) for the best k chunks in allowed documents."""
         if not document_ids:
             return []

@@ -67,7 +67,9 @@ def build_approval_request(
     }
 
 
-def check_reviewer(reviewer: Principal, run_tenant: str, requester_id: str, *, allow_self_approval: bool) -> None:
+def check_reviewer(
+    reviewer: Principal, run_tenant: str, requester_id: str, *, allow_self_approval: bool
+) -> None:
     if reviewer.tenant_id != run_tenant:
         raise AuthorizationError("Run not found")
     if not has_permission(reviewer, Permission.AGENTS_APPROVE):
@@ -93,7 +95,9 @@ def resolve_decision(
         except ValidationError as exc:
             raise ValidationFailed(f"Modified arguments are invalid: {exc.errors()[0]['msg']}") from exc
         events.append(
-            audit_event("action_modified", reviewer=reviewer.user_id, before=args, after=candidate.model_dump())
+            audit_event(
+                "action_modified", reviewer=reviewer.user_id, before=args, after=candidate.model_dump()
+            )
         )
         args = candidate.model_dump()
     events.append(audit_event("action_authorized", reviewer=reviewer.user_id, decision=decision.decision))

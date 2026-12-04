@@ -71,7 +71,9 @@ class ChromaVectorStore:
         if count == 0:
             return []
         where: dict[str, Any] = (
-            {"document_id": document_ids[0]} if len(document_ids) == 1 else {"document_id": {"$in": document_ids}}
+            {"document_id": document_ids[0]}
+            if len(document_ids) == 1
+            else {"document_id": {"$in": document_ids}}
         )
         result = collection.query(
             query_embeddings=[vector],

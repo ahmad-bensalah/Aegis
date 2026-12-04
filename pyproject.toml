@@ -65,7 +65,7 @@ extend-exclude = ["data", "frontend/.streamlit"]
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "B", "UP", "S", "SIM", "RUF"]
-ignore = ["S101", "B008", "RUF012"]
+ignore = ["S101", "B008", "RUF012", "E501"]  # E501: the formatter owns line length
 
 [tool.ruff.lint.per-file-ignores]
 "tests/**" = ["S105", "S106", "S108"]

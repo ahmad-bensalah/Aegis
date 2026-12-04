@@ -30,7 +30,9 @@ _DEFAULTS: dict[str, ModelInfo] = {
     "qwen2.5:3b": ModelInfo(name="qwen2.5:3b", provider="ollama", kind="chat"),
     "llama3.2:3b": ModelInfo(name="llama3.2:3b", provider="ollama", kind="chat"),
     "nomic-embed-text": ModelInfo(name="nomic-embed-text", provider="ollama", kind="embedding"),
-    "hashing-768": ModelInfo(name="hashing-768", provider="local", kind="embedding", notes="offline test embedder"),
+    "hashing-768": ModelInfo(
+        name="hashing-768", provider="local", kind="embedding", notes="offline test embedder"
+    ),
     "cross-encoder/ms-marco-MiniLM-L-6-v2": ModelInfo(
         name="cross-encoder/ms-marco-MiniLM-L-6-v2", provider="local", kind="rerank"
     ),

@@ -20,7 +20,6 @@ from app.agents.approval import ApprovalDecision, audit_event, check_reviewer, r
 from app.agents.memory.store import AgentMemory
 from app.agents.planner import Planner
 from app.agents.rag_agent import RAGAgent
-from app.rag.generation.generator import refusal
 from app.agents.researcher import ResearchAgent
 from app.agents.state import AgentRunResult, AgentState, ResearchPlan, RunStatus, ToolCallRecord
 from app.agents.tools.registry import ToolRegistry
@@ -36,6 +35,7 @@ from app.core.exceptions import (
 from app.core.logging import get_logger
 from app.llmops.latency import latency
 from app.llmops.tracing import current_trace_id, span
+from app.rag.generation.generator import refusal
 from app.rag.models import RAGAnswer, ScoredChunk
 from app.security.audit import AuditLogger
 from app.security.authorization import Permission, require_permission
@@ -82,14 +82,19 @@ class AgentOrchestrator:
             return {
                 "status": RunStatus.BLOCKED,
                 "error": exc.message,
-                "audit_log": [*state.get("audit_log", []), audit_event("task_blocked", reason="prompt_injection")],
+                "audit_log": [
+                    *state.get("audit_log", []),
+                    audit_event("task_blocked", reason="prompt_injection"),
+                ],
             }
         return {"input_findings": findings}
 
     def node_plan(self, state: AgentState) -> dict[str, Any]:
         principal = state["principal"]
         with span("agent.plan", run_id=state["run_id"]):
-            context = self.memory.as_prompt_context(principal, state["task"]) if self.limits.remember_runs else ""
+            context = (
+                self.memory.as_prompt_context(principal, state["task"]) if self.limits.remember_runs else ""
+            )
             plan, notes = self.planner.plan(principal, state["task"], context)
         events = [audit_event("plan_created", planner=plan.planner, steps=len(plan.steps))]
         events += [audit_event("plan_note", note=n) for n in notes]
@@ -109,24 +114,46 @@ class AgentOrchestrator:
         step = plan.steps[index]
 
         if time.monotonic() - state["started_at"] > self.limits.run_timeout_seconds:
-            return {"status": RunStatus.FAILED, "error": "run timed out", "audit_log": [*audit_log, audit_event("run_timeout")]}
+            return {
+                "status": RunStatus.FAILED,
+                "error": "run timed out",
+                "audit_log": [*audit_log, audit_event("run_timeout")],
+            }
         executed = sum(1 for c in calls if c.status not in {"skipped"})
         if executed >= self.limits.max_tool_calls:
-            calls.append(ToolCallRecord(step_id=step.id, tool=step.tool, args=step.args, status="skipped",
-                                        error="tool call limit reached"))
-            return {"tool_calls": calls, "step_index": index + 1,
-                    "audit_log": [*audit_log, audit_event("tool_limit_reached", limit=self.limits.max_tool_calls)]}
+            calls.append(
+                ToolCallRecord(
+                    step_id=step.id,
+                    tool=step.tool,
+                    args=step.args,
+                    status="skipped",
+                    error="tool call limit reached",
+                )
+            )
+            return {
+                "tool_calls": calls,
+                "step_index": index + 1,
+                "audit_log": [
+                    *audit_log,
+                    audit_event("tool_limit_reached", limit=self.limits.max_tool_calls),
+                ],
+            }
 
         with span("agent.step", run_id=state["run_id"], step=step.id, tool=step.tool):
-            outcome = self.researcher.run_step(state["principal"], state["run_id"], step, state.get("outputs", {}))
+            outcome = self.researcher.run_step(
+                state["principal"], state["run_id"], step, state.get("outputs", {})
+            )
         calls.append(outcome.record)
         audit_log.append(audit_event("tool_call", step=step.id, tool=step.tool, status=outcome.record.status))
         update: dict[str, Any] = {"tool_calls": calls, "audit_log": audit_log, "step_index": index + 1}
 
         if outcome.approval_request is not None:
             audit_log.append(audit_event("approval_requested", step=step.id, tool=step.tool))
-            update.update(status=RunStatus.AWAITING_APPROVAL, pending_approval=outcome.approval_request,
-                          step_index=index)
+            update.update(
+                status=RunStatus.AWAITING_APPROVAL,
+                pending_approval=outcome.approval_request,
+                step_index=index,
+            )
             return update
         if outcome.result is not None:
             update["outputs"] = {**state.get("outputs", {}), step.id: outcome.result.output.model_dump()}
@@ -162,8 +189,13 @@ class AgentOrchestrator:
         task = clean_text(task, max_chars=self.settings.security.max_query_chars, field="task")
         run_id = uuid.uuid4().hex
         self.runs.create(
-            AgentRunRow(id=run_id, tenant_id=principal.tenant_id, user_id=principal.user_id, task=task,
-                        status=RunStatus.RUNNING.value)
+            AgentRunRow(
+                id=run_id,
+                tenant_id=principal.tenant_id,
+                user_id=principal.user_id,
+                task=task,
+                status=RunStatus.RUNNING.value,
+            )
         )
         state: AgentState = {
             "run_id": run_id,
@@ -188,7 +220,7 @@ class AgentOrchestrator:
             raise NotFoundError("Run not found")
         return self._to_result(row)
 
-    def list(self, principal: Principal, limit: int = 50) -> list[AgentRunResult]:
+    def list_runs(self, principal: Principal, limit: int = 50) -> list[AgentRunResult]:
         return [self._to_result(r) for r in self.runs.list_for_user(principal, limit)]
 
     def decide(self, reviewer: Principal, run_id: str, decision: ApprovalDecision) -> AgentRunResult:
@@ -198,22 +230,41 @@ class AgentOrchestrator:
         if row.status != RunStatus.AWAITING_APPROVAL.value or not row.pending_approval:
             raise ConflictError("This run is not waiting for approval")
         pending = row.pending_approval
-        check_reviewer(reviewer, row.tenant_id, row.user_id, allow_self_approval=self.limits.allow_self_approval)
+        check_reviewer(
+            reviewer, row.tenant_id, row.user_id, allow_self_approval=self.limits.allow_self_approval
+        )
         spec = self.registry.get(pending["tool"])
         outcome, args, events = resolve_decision(pending, decision, spec, reviewer)
-        self.audit.record("agent.approval_decided", principal=reviewer, resource_type="agent_run", resource_id=run_id,
-                          decision=decision.decision, tool=spec.name)
+        self.audit.record(
+            "agent.approval_decided",
+            principal=reviewer,
+            resource_type="agent_run",
+            resource_id=run_id,
+            decision=decision.decision,
+            tool=spec.name,
+        )
         audit_log = [*(row.audit_log or []), *events]
 
         if outcome == "rejected":
-            answer = RAGAnswer(answer=f"The requested action ({spec.name}) was rejected by a reviewer.",
-                               answered=False, generation_mode="tool", refusal_reason="rejected_by_reviewer")
+            answer = RAGAnswer(
+                answer=f"The requested action ({spec.name}) was rejected by a reviewer.",
+                answered=False,
+                generation_mode="tool",
+                refusal_reason="rejected_by_reviewer",
+            )
             steps = [*(row.steps or [])]
             for s in steps:
                 if s.get("step_id") == pending["step_id"] and s.get("status") == "awaiting_approval":
                     s["status"] = "rejected"
-            self.runs.update(run_id, row.tenant_id, status=RunStatus.REJECTED.value, pending_approval=None,
-                             audit_log=audit_log, steps=steps, result={"answer": answer.model_dump(mode="json")})
+            self.runs.update(
+                run_id,
+                row.tenant_id,
+                status=RunStatus.REJECTED.value,
+                pending_approval=None,
+                audit_log=audit_log,
+                steps=steps,
+                result={"answer": answer.model_dump(mode="json")},
+            )
             return self.get(reviewer, run_id)
 
         snapshot = pending["state"]
@@ -221,10 +272,18 @@ class AgentOrchestrator:
         plan = ResearchPlan.model_validate(row.plan)
         index = int(snapshot["step_index"])
         approved_step = plan.steps[index].model_copy(update={"args": args})
-        outcome_step = self.researcher.run_step(reviewer, run_id, approved_step, snapshot["outputs"], approved=True)
-        records = [ToolCallRecord.model_validate(s) for s in (row.steps or []) if s.get("status") != "awaiting_approval"]
+        outcome_step = self.researcher.run_step(
+            reviewer, run_id, approved_step, snapshot["outputs"], approved=True
+        )
+        records = [
+            ToolCallRecord.model_validate(s)
+            for s in (row.steps or [])
+            if s.get("status") != "awaiting_approval"
+        ]
         records.append(outcome_step.record)
-        audit_log.append(audit_event("approved_action_executed", tool=spec.name, status=outcome_step.record.status))
+        audit_log.append(
+            audit_event("approved_action_executed", tool=spec.name, status=outcome_step.record.status)
+        )
         outputs = dict(snapshot["outputs"])
         if outcome_step.result is not None:
             outputs[approved_step.id] = outcome_step.result.output.model_dump()
@@ -249,7 +308,9 @@ class AgentOrchestrator:
         return self._execute(requester, state, viewer=reviewer)
 
     # ------------------------------------------------------------------ internals -----
-    def _execute(self, principal: Principal, state: AgentState, viewer: Principal | None = None) -> AgentRunResult:
+    def _execute(
+        self, principal: Principal, state: AgentState, viewer: Principal | None = None
+    ) -> AgentRunResult:
         run_id = state["run_id"]
         start = time.perf_counter()
         with span("agent.run", run_id=run_id, tenant=principal.tenant_id):
@@ -269,16 +330,27 @@ class AgentOrchestrator:
                 final = {**last, "status": RunStatus.FAILED, "error": exc.message}
             except Exception as exc:
                 log.exception("agent_run_crashed", run_id=run_id)
-                final = {**last, "status": RunStatus.FAILED, "error": f"internal error ({type(exc).__name__})"}
+                final = {
+                    **last,
+                    "status": RunStatus.FAILED,
+                    "error": f"internal error ({type(exc).__name__})",
+                }
         duration = round((time.perf_counter() - start) * 1000, 2)
         latency.observe("agent.run", duration)
         self._persist(principal, final, duration, trace_id)
         if final.get("status") == RunStatus.AWAITING_APPROVAL:
-            self.audit.record("agent.approval_requested", principal=principal, resource_type="agent_run",
-                              resource_id=run_id, tool=(final.get("pending_approval") or {}).get("tool"))
+            self.audit.record(
+                "agent.approval_requested",
+                principal=principal,
+                resource_type="agent_run",
+                resource_id=run_id,
+                tool=(final.get("pending_approval") or {}).get("tool"),
+            )
         return self.get(viewer or principal, run_id)
 
-    def _persist(self, principal: Principal, state: AgentState, duration_ms: float, trace_id: str | None) -> None:
+    def _persist(
+        self, principal: Principal, state: AgentState, duration_ms: float, trace_id: str | None
+    ) -> None:
         status = state.get("status", RunStatus.FAILED)
         answer = state.get("answer")
         pending = state.get("pending_approval")
@@ -289,7 +361,9 @@ class AgentOrchestrator:
                 "state": {
                     "step_index": state.get("step_index", 0),
                     "outputs": state.get("outputs", {}),
-                    "evidence": [{"chunk_id": e.chunk.chunk_id, "score": e.score} for e in state.get("evidence", [])],
+                    "evidence": [
+                        {"chunk_id": e.chunk.chunk_id, "score": e.score} for e in state.get("evidence", [])
+                    ],
                     "conversation_id": state.get("conversation_id"),
                     "input_findings": state.get("input_findings", []),
                 },
@@ -337,5 +411,3 @@ class AgentOrchestrator:
             duration_ms=row.duration_ms,
             trace_id=row.trace_id,
         )
-
-

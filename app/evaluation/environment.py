@@ -34,7 +34,13 @@ class EvalEnvironment:
 
 def principal_for(dataset: EvalDataset, key: str) -> Principal:
     u = dataset.users[key]
-    return Principal(user_id=key, tenant_id=u.tenant, roles=frozenset(u.roles), groups=frozenset(u.groups), auth_method="eval")
+    return Principal(
+        user_id=key,
+        tenant_id=u.tenant,
+        roles=frozenset(u.roles),
+        groups=frozenset(u.groups),
+        auth_method="eval",
+    )
 
 
 def build_environment(dataset: EvalDataset, settings: Settings, **overrides: Any) -> EvalEnvironment:
@@ -54,7 +60,13 @@ def build_environment(dataset: EvalDataset, settings: Settings, **overrides: Any
         uploader = owner.model_copy(update={"roles": owner.roles | {Role.CONTRIBUTOR}})
         data = (dataset.root / "documents" / d.file).read_bytes()
         record = container.ingestion.ingest(
-            uploader, d.file, data, visibility=d.visibility, allowed_groups=d.allowed_groups, tags=d.tags, source="eval"
+            uploader,
+            d.file,
+            data,
+            visibility=d.visibility,
+            allowed_groups=d.allowed_groups,
+            tags=d.tags,
+            source="eval",
         )
         doc_ids[d.file] = record.id
     return EvalEnvironment(

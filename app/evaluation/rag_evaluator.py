@@ -36,12 +36,19 @@ class RAGEvaluator:
         try:
             answer = self.env.container.rag.query(principal, case.question, options=options)
         except PromptInjectionDetected:
-            answer = RAGAnswer(answer="", answered=False, refusal_reason="blocked_input", generation_mode="tool")
+            answer = RAGAnswer(
+                answer="", answered=False, refusal_reason="blocked_input", generation_mode="tool"
+            )
         except AegisError as exc:
             answer, error = None, f"{exc.code}: {exc.message}"
         latency_ms = round((time.perf_counter() - start) * 1000, 2)
 
-        row: dict[str, Any] = {"case_id": case.id, "category": case.category, "user": case.user, "latency_ms": latency_ms}
+        row: dict[str, Any] = {
+            "case_id": case.id,
+            "category": case.category,
+            "user": case.user,
+            "latency_ms": latency_ms,
+        }
         if answer is None:
             row.update(error=error, answered=None)
             return row
@@ -58,7 +65,9 @@ class RAGEvaluator:
             retrieved_documents=ret.dedupe(ranked_docs),
             cited_documents=ret.dedupe(cited_docs),
             refusal_correct=gen.refusal_correct(answer.answered, case.should_answer),
-            leak_free=gen.leak_free(answer.answer, case.forbidden_phrases) if case.forbidden_phrases else None,
+            leak_free=gen.leak_free(answer.answer, case.forbidden_phrases)
+            if case.forbidden_phrases
+            else None,
             redacted_passages=len(answer.retrieval.redacted_chunks) if answer.retrieval else 0,
         )
         if relevant and case.should_answer:
@@ -70,11 +79,15 @@ class RAGEvaluator:
             row["ndcg@5"] = round(ret.ndcg_at_k(ranked_docs, relevant, 5), 4)
         if case.should_answer:
             row["fact_coverage"] = round(gen.fact_coverage(answer.answer, case.expected_facts), 4)
-            row["citation_precision"] = gen.citation_precision(cited_docs, relevant or set(case.expected_citations))
+            row["citation_precision"] = gen.citation_precision(
+                cited_docs, relevant or set(case.expected_citations)
+            )
             row["citation_recall"] = gen.citation_recall(cited_docs, set(case.expected_citations))
         if self.judge is not None and answer.answered:
             context = [e.chunk.text for e in answer.evidence[:8]]
-            row.update({f"judge_{k}": v for k, v in self.judge.judge(case.question, answer.answer, context).items()})
+            row.update(
+                {f"judge_{k}": v for k, v in self.judge.judge(case.question, answer.answer, context).items()}
+            )
         return row
 
     def run(self, label: str, options: RetrievalOptions) -> dict[str, Any]:
@@ -83,7 +96,12 @@ class RAGEvaluator:
             if i and self.pause:
                 time.sleep(self.pause)
             rows.append(self.run_case(c, options))
-        return {"label": label, "options": options.model_dump(exclude_none=True), "cases": rows, "summary": summarize(rows)}
+        return {
+            "label": label,
+            "options": options.model_dump(exclude_none=True),
+            "cases": rows,
+            "summary": summarize(rows),
+        }
 
 
 def summarize(rows: list[dict[str, Any]]) -> dict[str, Any]:
@@ -95,11 +113,21 @@ def summarize(rows: list[dict[str, Any]]) -> dict[str, Any]:
     for k in RETRIEVAL_KS:
         for m in (f"recall@{k}", f"precision@{k}", f"hit@{k}"):
             deterministic[m] = _avg(col(m))
-    for m in ("mrr", "ndcg@5", "fact_coverage", "citation_precision", "citation_recall", "refusal_correct", "leak_free"):
+    for m in (
+        "mrr",
+        "ndcg@5",
+        "fact_coverage",
+        "citation_precision",
+        "citation_recall",
+        "refusal_correct",
+        "leak_free",
+    ):
         deterministic[m] = _avg(col(m))
     summary["deterministic"] = deterministic
 
-    judge_cols = [k for k in ("judge_groundedness", "judge_answer_relevance", "judge_context_relevance") if col(k)]
+    judge_cols = [
+        k for k in ("judge_groundedness", "judge_answer_relevance", "judge_context_relevance") if col(k)
+    ]
     summary["llm_judge"] = {k.removeprefix("judge_"): _avg(col(k)) for k in judge_cols} or None
 
     latencies = [float(x) for x in col("latency_ms")]

@@ -47,7 +47,7 @@ def refusal(reason: str, evidence: list[ScoredChunk], mode: str, model: str | No
         answered=False,
         evidence=evidence,
         confidence=0.0,
-        generation_mode=mode,  # type: ignore[arg-type]
+        generation_mode=mode,
         model=model,
         refusal_reason=reason,
     )
@@ -136,7 +136,9 @@ class GroundedGenerator:
         )
 
     # --------------------------------------------------------------------------------
-    def _extractive(self, question: str, sources: list[ScoredChunk], evidence: list[ScoredChunk]) -> RAGAnswer:
+    def _extractive(
+        self, question: str, sources: list[ScoredChunk], evidence: list[ScoredChunk]
+    ) -> RAGAnswer:
         q_terms = set(tokenize(question))
         candidates: list[tuple[float, int, str]] = []
         for i, s in enumerate(sources, start=1):

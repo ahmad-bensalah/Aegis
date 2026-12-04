@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from typing import Literal
+from typing import Any, Literal
 
 from fastapi import APIRouter, Depends, File, Form, Query, UploadFile, status
 from starlette.concurrency import run_in_threadpool
@@ -15,7 +15,7 @@ from app.security.authorization import Permission
 from app.security.principal import Principal
 
 router = APIRouter(prefix="/api/v1/documents", tags=["documents"])
-ERRORS = {
+ERRORS: dict[int | str, dict[str, Any]] = {
     401: {"model": ErrorResponse},
     403: {"model": ErrorResponse},
     404: {"model": ErrorResponse},
@@ -85,7 +85,9 @@ def get_document(
     chunks: list[ChunkPreview] = []
     if include_chunks:
         chunks = [
-            ChunkPreview(chunk_id=c.chunk_id, chunk_index=c.chunk_index, page_number=c.page_number, text=c.text)
+            ChunkPreview(
+                chunk_id=c.chunk_id, chunk_index=c.chunk_index, page_number=c.page_number, text=c.text
+            )
             for c in container.documents.document_chunks(principal.tenant_id, doc.id)[:200]
         ]
     return DocumentDetail(**base.model_dump(), chunks=chunks)

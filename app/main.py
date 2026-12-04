@@ -56,7 +56,8 @@ def _install_error_handlers(app: FastAPI) -> None:
     async def validation_error(_: Request, exc: RequestValidationError) -> JSONResponse:
         # Only locations and messages: never echo submitted values back.
         problems = [
-            {"loc": [str(p) for p in e.get("loc", [])], "msg": e.get("msg", "invalid")} for e in exc.errors()[:20]
+            {"loc": [str(p) for p in e.get("loc", [])], "msg": e.get("msg", "invalid")}
+            for e in exc.errors()[:20]
         ]
         return _error(422, "validation_error", "Request validation failed", {"problems": problems})
 
@@ -99,7 +100,15 @@ def create_app(settings: Settings | None = None, container: Container | None = N
         app.state.container = container
 
     _install_error_handlers(app)
-    for router in (health.router, auth.router, documents.router, rag.router, agents.router, evaluation.router, llmops.router):
+    for router in (
+        health.router,
+        auth.router,
+        documents.router,
+        rag.router,
+        agents.router,
+        evaluation.router,
+        llmops.router,
+    ):
         app.include_router(router)
 
     # Order: the last added runs first. Request context wraps everything.
@@ -132,5 +141,5 @@ def run() -> None:
     import uvicorn
 
     s = get_settings()
-    host = "0.0.0.0" if s.environment == "production" else "127.0.0.1"  # noqa: S104 - containers need 0.0.0.0
+    host = "0.0.0.0" if s.environment == "production" else "127.0.0.1"  # noqa: S104  # nosec B104 - containers need 0.0.0.0
     uvicorn.run("app.main:app", host=host, port=8000, proxy_headers=True)

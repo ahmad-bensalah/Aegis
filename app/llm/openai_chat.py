@@ -25,8 +25,18 @@ log = get_logger("aegis.llm")
 
 
 _CONSTRAINT_KEYS = {
-    "title", "default", "maxLength", "minLength", "maxItems", "minItems", "minimum", "maximum",
-    "exclusiveMinimum", "exclusiveMaximum", "pattern", "format",
+    "title",
+    "default",
+    "maxLength",
+    "minLength",
+    "maxItems",
+    "minItems",
+    "minimum",
+    "maximum",
+    "exclusiveMinimum",
+    "exclusiveMaximum",
+    "pattern",
+    "format",
 }
 
 
@@ -54,7 +64,8 @@ def simplify_schema(schema: dict[str, Any]) -> dict[str, Any]:
             return [walk(v) for v in node]
         return node
 
-    return walk(schema)  # type: ignore[no-any-return]
+    result: dict[str, Any] = walk(schema)
+    return result
 
 
 def _usage(raw: Any) -> Usage:
@@ -118,13 +129,17 @@ class OpenAIChatProvider:
             }
 
         start = time.perf_counter()
-        with span("llm.chat", **{"llm.provider": self.provider, "llm.model": self.model, "llm.operation": operation}) as s:
+        with span(
+            "llm.chat", **{"llm.provider": self.provider, "llm.model": self.model, "llm.operation": operation}
+        ) as s:
             try:
                 resp = self._create(kwargs, json_schema)
             except openai.APIError as exc:
                 elapsed = (time.perf_counter() - start) * 1000
                 self._record(operation, Usage(), elapsed, ok=False)
-                log.warning("llm_error", provider=self.provider, model=self.model, error_type=type(exc).__name__)
+                log.warning(
+                    "llm_error", provider=self.provider, model=self.model, error_type=type(exc).__name__
+                )
                 raise ProviderError(f"{self.provider} model call failed ({type(exc).__name__})") from exc
             elapsed = (time.perf_counter() - start) * 1000
             choice = resp.choices[0]

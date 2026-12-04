@@ -51,7 +51,9 @@ class LLMReranker:
                 ),
             ]
             try:
-                rating, _ = structured_call(self.llm, messages, RatingScore, operation="rerank", max_tokens=50)
+                rating, _ = structured_call(
+                    self.llm, messages, RatingScore, operation="rerank", max_tokens=50
+                )
                 rescored.append(_rescored(h, self.name, rating.relevance_score / 10.0))
             except ProviderError:
                 rescored.append(h)

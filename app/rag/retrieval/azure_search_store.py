@@ -51,7 +51,9 @@ class AzureSearchVectorStore:
             from azure.search.documents import SearchClient
             from azure.search.documents.indexes import SearchIndexClient
         except ImportError as exc:  # pragma: no cover - optional extra
-            raise ConfigurationError("Azure AI Search needs the 'azure' extra: pip install '.[azure]'") from exc
+            raise ConfigurationError(
+                "Azure AI Search needs the 'azure' extra: pip install '.[azure]'"
+            ) from exc
 
         credential: Any
         if settings.use_entra_id:
@@ -109,7 +111,9 @@ class AzureSearchVectorStore:
         ]
         vector_search = VectorSearch(
             algorithms=[HnswAlgorithmConfiguration(name=VECTOR_ALGORITHM)],
-            profiles=[VectorSearchProfile(name=VECTOR_PROFILE, algorithm_configuration_name=VECTOR_ALGORITHM)],
+            profiles=[
+                VectorSearchProfile(name=VECTOR_PROFILE, algorithm_configuration_name=VECTOR_ALGORITHM)
+            ],
         )
         semantic = None
         if self.settings.semantic_configuration:
@@ -125,7 +129,10 @@ class AzureSearchVectorStore:
                 ]
             )
         index = SearchIndex(
-            name=self.settings.index_name, fields=fields, vector_search=vector_search, semantic_search=semantic
+            name=self.settings.index_name,
+            fields=fields,
+            vector_search=vector_search,
+            semantic_search=semantic,
         )
         self._index_client.create_index(index)
 
@@ -152,7 +159,9 @@ class AzureSearchVectorStore:
 
     def delete_document(self, tenant_id: str, document_id: str) -> None:
         flt = f"tenant_id eq '{_odata_str(tenant_id)}' and document_id eq '{_odata_str(document_id)}'"
-        keys = [{"id": r["id"]} for r in self._client.search(search_text="*", filter=flt, select=["id"], top=1000)]
+        keys = [
+            {"id": r["id"]} for r in self._client.search(search_text="*", filter=flt, select=["id"], top=1000)
+        ]
         if keys:
             self._client.delete_documents(documents=keys)
 
@@ -167,7 +176,9 @@ class AzureSearchVectorStore:
         flt = f"tenant_id eq '{_odata_str(tenant_id)}' and search.in(document_id, '{ids}', ',')"
         kwargs: dict[str, Any] = {
             "search_text": text or None,
-            "vector_queries": [VectorizedQuery(vector=vector, k_nearest_neighbors=k, fields="content_vector")],
+            "vector_queries": [
+                VectorizedQuery(vector=vector, k_nearest_neighbors=k, fields="content_vector")
+            ],
             "filter": flt,
             "top": k,
             "select": ["chunk_id", "document_id", "tenant_id"],

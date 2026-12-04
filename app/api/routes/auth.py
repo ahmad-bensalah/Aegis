@@ -45,5 +45,7 @@ def dev_token(body: DevTokenRequest, container: Container = Depends(get_containe
     ):
         raise NotFoundError("Not found")
     token = auth.issue(user_id=body.user_id, tenant_id=body.tenant_id, roles=body.roles, groups=body.groups)
-    container.audit.record("auth.dev_token_issued", outcome="success", user=body.user_id, tenant=body.tenant_id)
+    container.audit.record(
+        "auth.dev_token_issued", outcome="success", user=body.user_id, tenant=body.tenant_id
+    )
     return TokenResponse(access_token=token, expires_in=s.auth.token_ttl_minutes * 60)

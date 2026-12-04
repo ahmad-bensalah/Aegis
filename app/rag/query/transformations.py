@@ -67,7 +67,10 @@ class QueryTransformer:
         try:
             result, _ = structured_call(
                 self.llm,
-                [ChatMessage(role="system", content=system), ChatMessage(role="user", content=f"Original query: {query}")],
+                [
+                    ChatMessage(role="system", content=system),
+                    ChatMessage(role="user", content=f"Original query: {query}"),
+                ],
                 SingleQuery,
                 operation=operation,
                 max_tokens=150,
@@ -81,7 +84,10 @@ class QueryTransformer:
         try:
             result, _ = structured_call(
                 self.llm,
-                [ChatMessage(role="system", content=system), ChatMessage(role="user", content=f"Original query: {query}")],
+                [
+                    ChatMessage(role="system", content=system),
+                    ChatMessage(role="user", content=f"Original query: {query}"),
+                ],
                 QueryList,
                 operation=operation,
                 max_tokens=300,

@@ -49,14 +49,23 @@ class ResearchAgent:
         self.retries = retries
 
     def run_step(
-        self, principal: Principal, run_id: str, step: PlanStep, outputs: dict[str, dict[str, Any]], *, approved: bool = False
+        self,
+        principal: Principal,
+        run_id: str,
+        step: PlanStep,
+        outputs: dict[str, dict[str, Any]],
+        *,
+        approved: bool = False,
     ) -> StepOutcome:
         args = resolve_refs(step.args, outputs)
         empty = [k for k, v in args.items() if v is None or v == []]
         if empty and step.depends_on:
             return StepOutcome(
                 ToolCallRecord(
-                    step_id=step.id, tool=step.tool, args=args, status="skipped",
+                    step_id=step.id,
+                    tool=step.tool,
+                    args=args,
+                    status="skipped",
                     error=f"no input from earlier steps for: {', '.join(empty)}",
                 )
             )
@@ -97,9 +106,13 @@ class ResearchAgent:
                 return self._failed(step, args, "error", exc.message, attempts, start)
             except Exception as exc:  # a tool bug must not crash the run or leak internals
                 log.exception("tool_crashed", tool=step.tool)
-                return self._failed(step, args, "error", f"tool failed ({type(exc).__name__})", attempts, start)
+                return self._failed(
+                    step, args, "error", f"tool failed ({type(exc).__name__})", attempts, start
+                )
 
-    def _failed(self, step: PlanStep, args: dict[str, Any], status: str, error: str, attempts: int, start: float) -> StepOutcome:
+    def _failed(
+        self, step: PlanStep, args: dict[str, Any], status: str, error: str, attempts: int, start: float
+    ) -> StepOutcome:
         return StepOutcome(
             ToolCallRecord(
                 step_id=step.id,
@@ -113,18 +126,25 @@ class ResearchAgent:
         )
 
     def _pause(
-        self, principal: Principal, step: PlanStep, pending: ApprovalRequired, args: dict[str, Any], start: float
+        self,
+        principal: Principal,
+        step: PlanStep,
+        pending: ApprovalRequired,
+        args: dict[str, Any],
+        start: float,
     ) -> StepOutcome:
         ctx = ToolContext(principal=principal, services=self.services)
         try:
             preview = (
-                preview_deletion(ctx, pending.tool_args)  # type: ignore[arg-type]
+                preview_deletion(ctx, pending.tool_args)
                 if isinstance(pending.tool_args, RequestDeletionInput)
                 else {}
             )
         except AegisError as exc:
             return self._failed(step, args, "denied", exc.message, 1, start)
-        request = build_approval_request(pending.spec, pending.tool_args, step_id=step.id, requester=principal, preview=preview)
+        request = build_approval_request(
+            pending.spec, pending.tool_args, step_id=step.id, requester=principal, preview=preview
+        )
         record = ToolCallRecord(
             step_id=step.id,
             tool=step.tool,

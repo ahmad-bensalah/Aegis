@@ -38,7 +38,9 @@ def test_tool_discovery_and_schemas(container: Container, alice: Principal) -> N
     assert search.input_schema["properties"]["query"]["maxLength"] == 500
 
 
-def test_tool_calls_respect_tenant(container: Container, seeded: dict[str, str], alice: Principal, bob: Principal) -> None:
+def test_tool_calls_respect_tenant(
+    container: Container, seeded: dict[str, str], alice: Principal, bob: Principal
+) -> None:
     from mcp import Client
 
     async def call(p: Principal, name: str, args: dict[str, Any]) -> Any:

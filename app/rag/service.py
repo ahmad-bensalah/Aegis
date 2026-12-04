@@ -91,6 +91,10 @@ class RAGService:
         if trace.redacted_chunks:
             answer.security_findings.append(f"redacted_instructions_in:{len(trace.redacted_chunks)}_passages")
         if conversation_id:
-            self.conversations.append(principal.tenant_id, principal.user_id, conversation_id, "user", question)
-            self.conversations.append(principal.tenant_id, principal.user_id, conversation_id, "assistant", answer.answer)
+            self.conversations.append(
+                principal.tenant_id, principal.user_id, conversation_id, "user", question
+            )
+            self.conversations.append(
+                principal.tenant_id, principal.user_id, conversation_id, "assistant", answer.answer
+            )
         return answer

@@ -32,12 +32,11 @@ from collections.abc import Awaitable, Callable
 from typing import Any, ParamSpec, TypeVar
 
 import anyio
-from pydantic import AnyHttpUrl, BaseModel, Field
-
 from mcp.server import MCPServer
 from mcp.server.auth.middleware.auth_context import get_access_token
 from mcp.server.auth.provider import AccessToken, TokenVerifier
 from mcp.server.auth.settings import AuthSettings
+from pydantic import AnyHttpUrl, BaseModel, Field
 
 from app.core.container import Container
 from app.core.exceptions import AegisError, AuthenticationError, NotFoundError
@@ -143,8 +142,13 @@ def _answer_out(answer: Any) -> AnswerOut:
         answer=answer.answer,
         answered=answer.answered,
         citations=[
-            CitationOut(marker=c.marker, document_name=c.document_name, page_number=c.page_number, chunk_id=c.chunk_id,
-                        quote=c.quote)
+            CitationOut(
+                marker=c.marker,
+                document_name=c.document_name,
+                page_number=c.page_number,
+                chunk_id=c.chunk_id,
+                quote=c.quote,
+            )
             for c in answer.citations
         ],
         generation_mode=answer.generation_mode,
@@ -153,7 +157,9 @@ def _answer_out(answer: Any) -> AnswerOut:
 
 
 # --- server -------------------------------------------------------------------------------
-def build_mcp_server(container: Container, *, stdio_principal: Principal | None = None, http: bool = True) -> MCPServer:
+def build_mcp_server(
+    container: Container, *, stdio_principal: Principal | None = None, http: bool = True
+) -> MCPServer:
     s = container.settings
     resolver = PrincipalResolver(container, stdio_principal)
     kwargs: dict[str, Any] = {}
@@ -196,9 +202,14 @@ def build_mcp_server(container: Container, *, stdio_principal: Principal | None 
         return SearchOut(
             query=query,
             results=[
-                PassageOut(chunk_id=h.chunk.chunk_id, document_id=h.chunk.document_id,
-                           document_name=h.chunk.document_name, page_number=h.chunk.page_number,
-                           score=round(h.score, 4), text=h.chunk.text[:1500])
+                PassageOut(
+                    chunk_id=h.chunk.chunk_id,
+                    document_id=h.chunk.document_id,
+                    document_name=h.chunk.document_name,
+                    page_number=h.chunk.page_number,
+                    score=round(h.score, 4),
+                    text=h.chunk.text[:1500],
+                )
                 for h in hits
             ],
         )
@@ -213,19 +224,31 @@ def build_mcp_server(container: Container, *, stdio_principal: Principal | None 
 
     @mcp.tool()
     @_safe
-    async def retrieve_source(chunk_id: str = Field(description="A chunk id returned by search_knowledge_base")) -> PassageOut:
+    async def retrieve_source(
+        chunk_id: str = Field(description="A chunk id returned by search_knowledge_base"),
+    ) -> PassageOut:
         """Get the full text of one passage by its chunk id."""
         if not CHUNK_ID.match(chunk_id):
             raise ValueError("invalid chunk id")
         principal = resolver.current()
         require_permission(principal, Permission.DOCUMENTS_READ)
         allowed = set(container.documents.readable_ids(principal))
-        chunks = [c for c in container.documents.chunks_by_ids(principal.tenant_id, [chunk_id]) if c.document_id in allowed]
+        chunks = [
+            c
+            for c in container.documents.chunks_by_ids(principal.tenant_id, [chunk_id])
+            if c.document_id in allowed
+        ]
         if not chunks:
             raise NotFoundError("Passage not found")
         c = chunks[0]
-        return PassageOut(chunk_id=c.chunk_id, document_id=c.document_id, document_name=c.document_name,
-                          page_number=c.page_number, score=1.0, text=c.text)
+        return PassageOut(
+            chunk_id=c.chunk_id,
+            document_id=c.document_id,
+            document_name=c.document_name,
+            page_number=c.page_number,
+            score=1.0,
+            text=c.text,
+        )
 
     @mcp.tool()
     @_safe

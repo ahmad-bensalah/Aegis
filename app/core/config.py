@@ -189,7 +189,7 @@ class Settings(BaseSettings):
     data_dir: Path = Path("./var")
     database_url: str | None = None
     evaluation_results_dir: Path = Path("./evaluation_results")
-    secret_provider: Literal["env", "keyvault"] = "env"
+    secret_provider: Literal["env", "keyvault"] = "env"  # noqa: S105 - provider name
     key_vault_url: str | None = None
 
     vector_store: VectorStoreName = "chroma"

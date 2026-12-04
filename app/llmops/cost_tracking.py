@@ -76,7 +76,15 @@ class CostLedger:
         unknown_cost_calls = 0
         for r in rows:
             m = by_model.setdefault(
-                r.model, {"calls": 0, "errors": 0, "input_tokens": 0, "output_tokens": 0, "cost_usd": 0.0, "latency_ms": 0.0}
+                r.model,
+                {
+                    "calls": 0,
+                    "errors": 0,
+                    "input_tokens": 0,
+                    "output_tokens": 0,
+                    "cost_usd": 0.0,
+                    "latency_ms": 0.0,
+                },
             )
             m["calls"] += 1
             m["errors"] += 0 if r.ok else 1

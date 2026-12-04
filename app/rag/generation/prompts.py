@@ -50,7 +50,9 @@ def format_sources(sources: list[ScoredChunk]) -> str:
     return "\n\n".join(blocks)
 
 
-def user_prompt(question: str, sources: list[ScoredChunk], history: list[tuple[str, str]] | None = None) -> str:
+def user_prompt(
+    question: str, sources: list[ScoredChunk], history: list[tuple[str, str]] | None = None
+) -> str:
     parts = []
     if history:
         turns = "\n".join(f"{role}: {content[:500]}" for role, content in history[-6:])

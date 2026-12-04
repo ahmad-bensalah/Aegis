@@ -58,7 +58,7 @@ class LocalJWTAuthenticator:
         if settings.local_jwt_secret is None:
             raise ConfigurationError(
                 "AEGIS_AUTH__LOCAL_JWT_SECRET is not set. Generate one with "
-                "`python -c \"import secrets; print(secrets.token_urlsafe(48))\"`."
+                '`python -c "import secrets; print(secrets.token_urlsafe(48))"`.'
             )
         secret = settings.local_jwt_secret.get_secret_value()
         if len(secret) < 32:

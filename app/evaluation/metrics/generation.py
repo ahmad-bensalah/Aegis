@@ -17,7 +17,7 @@ from collections.abc import Sequence
 
 
 def _norm(text: str) -> str:
-    text = text.lower().replace(" ", " ").replace("\xa0", " ")
+    text = text.lower().replace("\u202f", " ").replace("\xa0", " ")
     text = re.sub(r"(?<=\d)[,\s](?=\d{3}\b)", "", text)  # 50,000 / 50 000 -> 50000
     return re.sub(r"\s+", " ", text)
 

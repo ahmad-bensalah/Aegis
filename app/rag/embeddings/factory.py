@@ -20,13 +20,19 @@ def build_embeddings(settings: Settings) -> EmbeddingProvider:
 
         deployment = settings.azure_openai.embedding_deployment
         if not deployment:
-            raise ConfigurationError("Azure embeddings selected but AEGIS_AZURE_OPENAI__EMBEDDING_DEPLOYMENT is not set")
-        client = build_azure_openai_client(settings)
-        return OpenAIEmbeddings(client, deployment, "azure_openai", dimensions=cfg.dimensions, batch_size=cfg.batch_size)
+            raise ConfigurationError(
+                "Azure embeddings selected but AEGIS_AZURE_OPENAI__EMBEDDING_DEPLOYMENT is not set"
+            )
+        azure_client = build_azure_openai_client(settings)
+        return OpenAIEmbeddings(
+            azure_client, deployment, "azure_openai", dimensions=cfg.dimensions, batch_size=cfg.batch_size
+        )
     client = openai.OpenAI(
         base_url=cfg.base_url,
         api_key=cfg.api_key.get_secret_value(),
         timeout=settings.llm.timeout_seconds,
         max_retries=settings.llm.max_retries,
     )
-    return OpenAIEmbeddings(client, cfg.model, cfg.provider, dimensions=cfg.dimensions, batch_size=cfg.batch_size)
+    return OpenAIEmbeddings(
+        client, cfg.model, cfg.provider, dimensions=cfg.dimensions, batch_size=cfg.batch_size
+    )

@@ -7,6 +7,8 @@ API reports ``generation_mode: "extractive"`` so nobody mistakes it for model ou
 
 from __future__ import annotations
 
+from typing import Any
+
 import openai
 
 from app.core.config import Settings
@@ -21,7 +23,7 @@ def build_azure_openai_client(settings: Settings) -> openai.AzureOpenAI:
     cfg = settings.azure_openai
     if not cfg.endpoint:
         raise ConfigurationError("Azure OpenAI selected but AEGIS_AZURE_OPENAI__ENDPOINT is not set")
-    common = {
+    common: dict[str, Any] = {
         "azure_endpoint": cfg.endpoint,
         "api_version": cfg.api_version,
         "timeout": settings.llm.timeout_seconds,
@@ -48,10 +50,16 @@ def build_llm(settings: Settings) -> LLMProvider | None:
     if cfg.provider == "azure_openai":
         deployment = settings.azure_openai.chat_deployment
         if not deployment:
-            raise ConfigurationError("Azure OpenAI selected but AEGIS_AZURE_OPENAI__CHAT_DEPLOYMENT is not set")
-        client = build_azure_openai_client(settings)
+            raise ConfigurationError(
+                "Azure OpenAI selected but AEGIS_AZURE_OPENAI__CHAT_DEPLOYMENT is not set"
+            )
+        azure_client = build_azure_openai_client(settings)
         return OpenAIChatProvider(
-            client, deployment, "azure_openai", temperature=cfg.temperature, max_tokens=cfg.max_output_tokens
+            azure_client,
+            deployment,
+            "azure_openai",
+            temperature=cfg.temperature,
+            max_tokens=cfg.max_output_tokens,
         )
     client = openai.OpenAI(
         base_url=cfg.base_url,

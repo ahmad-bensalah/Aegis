@@ -2,12 +2,14 @@
 
 from __future__ import annotations
 
+from typing import Any
+
 from fastapi import APIRouter, Depends, Query
 
 from app.agents.approval import ApprovalDecision
 from app.agents.state import AgentRunResult
 from app.agents.tools.base import ToolSpec
-from app.agents.workflows.graph import mermaid
+from app.agents.workflows.graph import describe as describe_graph
 from app.api.dependencies import get_container, get_principal, require
 from app.api.schemas import AgentRunRequest, ErrorResponse
 from app.core.container import Container
@@ -15,8 +17,13 @@ from app.security.authorization import Permission
 from app.security.principal import Principal
 
 router = APIRouter(prefix="/api/v1/agents", tags=["agents"])
-ERRORS = {401: {"model": ErrorResponse}, 403: {"model": ErrorResponse}, 404: {"model": ErrorResponse},
-          409: {"model": ErrorResponse}, 422: {"model": ErrorResponse}}
+ERRORS: dict[int | str, dict[str, Any]] = {
+    401: {"model": ErrorResponse},
+    403: {"model": ErrorResponse},
+    404: {"model": ErrorResponse},
+    409: {"model": ErrorResponse},
+    422: {"model": ErrorResponse},
+}
 
 
 @router.post("/run", response_model=AgentRunResult, responses=ERRORS)
@@ -39,7 +46,7 @@ def list_runs(
     container: Container = Depends(get_container),
 ) -> list[AgentRunResult]:
     """Your runs (admins: every run in the tenant), newest first."""
-    return container.orchestrator.list(principal, limit)
+    return container.orchestrator.list_runs(principal, limit)
 
 
 @router.get("/runs/{run_id}", response_model=AgentRunResult, responses=ERRORS)
@@ -77,4 +84,15 @@ def list_tools(
             "input_schema": spec.input_model.model_json_schema(),
         }
 
-    return {"tools": [describe(s) for s in container.registry.available_for(principal)], "workflow_mermaid": mermaid()}
+    return {
+        "tools": [describe(s) for s in container.registry.available_for(principal)],
+        "workflow_mermaid": describe_graph(container.orchestrator.graph)["mermaid"],
+    }
+
+
+@router.get("/workflow")
+def workflow(
+    _: Principal = Depends(get_principal), container: Container = Depends(get_container)
+) -> dict[str, Any]:
+    """The agent workflow as LangGraph compiled it: nodes, edges (conditional or not) and Mermaid."""
+    return describe_graph(container.orchestrator.graph)

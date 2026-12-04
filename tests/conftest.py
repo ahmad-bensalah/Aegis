@@ -32,7 +32,9 @@ def settings(tmp_path: Path) -> Settings:
         vector_store="memory",
         llm=LLMSettings(provider="none"),
         embeddings=EmbeddingSettings(provider="hashing", dimensions=512),
-        auth=AuthSettings(mode="local", local_jwt_secret=SecretStr(TEST_SECRET), enable_dev_token_endpoint=True),
+        auth=AuthSettings(
+            mode="local", local_jwt_secret=SecretStr(TEST_SECRET), enable_dev_token_endpoint=True
+        ),
         security=SecuritySettings(rate_limit_per_minute=10_000, max_upload_mb=2, max_request_mb=3),
     )
 
@@ -58,7 +60,9 @@ def client(container: Container) -> Iterator[TestClient]:
 
 
 def principal(user: str, tenant: str, *roles: Role, groups: tuple[str, ...] = ()) -> Principal:
-    return Principal(user_id=user, tenant_id=tenant, roles=frozenset(roles or (Role.VIEWER,)), groups=frozenset(groups))
+    return Principal(
+        user_id=user, tenant_id=tenant, roles=frozenset(roles or (Role.VIEWER,)), groups=frozenset(groups)
+    )
 
 
 @pytest.fixture

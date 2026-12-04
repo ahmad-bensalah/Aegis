@@ -24,7 +24,9 @@ class AgentMemory:
         self.conversations = conversations
         self.memories = memories
 
-    def history(self, principal: Principal, conversation_id: str | None, limit: int = 8) -> list[tuple[str, str]]:
+    def history(
+        self, principal: Principal, conversation_id: str | None, limit: int = 8
+    ) -> list[tuple[str, str]]:
         if not conversation_id:
             return []
         return self.conversations.recent(principal.tenant_id, principal.user_id, conversation_id, limit)
@@ -33,11 +35,15 @@ class AgentMemory:
         if not conversation_id:
             return
         self.conversations.append(principal.tenant_id, principal.user_id, conversation_id, "user", task)
-        self.conversations.append(principal.tenant_id, principal.user_id, conversation_id, "assistant", answer)
+        self.conversations.append(
+            principal.tenant_id, principal.user_id, conversation_id, "assistant", answer
+        )
 
     def remember_run(self, principal: Principal, run_id: str, task: str, answer: str) -> None:
         summary = f"Task: {task[:200]} | Result: {answer[:300]}"
-        self.memories.add(principal.tenant_id, principal.user_id, "run_summary", summary, source_run_id=run_id)
+        self.memories.add(
+            principal.tenant_id, principal.user_id, "run_summary", summary, source_run_id=run_id
+        )
 
     def relevant(self, principal: Principal, task: str, limit: int = 3) -> list[str]:
         """Past run summaries of this user that share words with the task."""

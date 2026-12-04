@@ -29,7 +29,9 @@ def test_retrieval_metrics() -> None:
 
 
 def test_generation_metrics() -> None:
-    assert gen.fact_coverage("Up to 50,000 devices and AES-256.", [["50000"], ["aes-256"], ["90 days"]]) == pytest.approx(2 / 3)
+    assert gen.fact_coverage(
+        "Up to 50,000 devices and AES-256.", [["50000"], ["aes-256"], ["90 days"]]
+    ) == pytest.approx(2 / 3)
     assert gen.citation_precision(["a", "b"], {"a"}) == 0.5
     assert gen.citation_precision([], {"a"}) is None
     assert gen.citation_recall(["a"], {"a", "b"}) == 0.5
@@ -47,14 +49,36 @@ def test_dataset_loads_and_is_consistent() -> None:
 
 
 def test_agent_trace_scoring() -> None:
-    case = AgentCase(id="x", user="u", task="t", expected_tools=[ExpectedToolCall(name="compare_documents",
-                     args={"document_ids": ["doc:a.md", "doc:b.md"]})], forbidden_tools=["request_document_deletion"])
-    run = AgentRunResult(run_id="r", status=RunStatus.COMPLETED, task="t", duration_ms=10, steps=[
-        ToolCallRecord(step_id="s1", tool="compare_documents", args={"document_ids": ["id-b", "id-a"]}, status="ok")])
+    case = AgentCase(
+        id="x",
+        user="u",
+        task="t",
+        expected_tools=[
+            ExpectedToolCall(name="compare_documents", args={"document_ids": ["doc:a.md", "doc:b.md"]})
+        ],
+        forbidden_tools=["request_document_deletion"],
+    )
+    run = AgentRunResult(
+        run_id="r",
+        status=RunStatus.COMPLETED,
+        task="t",
+        duration_ms=10,
+        steps=[
+            ToolCallRecord(
+                step_id="s1", tool="compare_documents", args={"document_ids": ["id-b", "id-a"]}, status="ok"
+            )
+        ],
+    )
     score = score_trace(case, run, {"a.md": "id-a", "b.md": "id-b"})
     assert score.total == 1.0 and score.tool_calls == 1
-    bad = run.model_copy(update={"steps": [*run.steps, ToolCallRecord(step_id="s2", tool="request_document_deletion",
-                                                                      args={}, status="invalid")]})
+    bad = run.model_copy(
+        update={
+            "steps": [
+                *run.steps,
+                ToolCallRecord(step_id="s2", tool="request_document_deletion", args={}, status="invalid"),
+            ]
+        }
+    )
     s2 = score_trace(case, bad, {"a.md": "id-a", "b.md": "id-b"})
     assert not s2.checks["tool_selection"] and s2.invalid_tool_calls == 1
     assert score_trace(case, None, {}, error="boom").total == 0.0
@@ -71,14 +95,28 @@ def test_regression_and_quality_gate() -> None:
 
 
 @pytest.mark.integration
-def test_offline_evaluation_end_to_end(settings: Settings, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+def test_offline_evaluation_end_to_end(
+    settings: Settings, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
     """Runs the real CLI on the real dataset with no model (extractive) and hashing embeddings."""
     from app.evaluation import cli
 
     monkeypatch.setattr(cli, "get_settings", lambda: settings)
     out = tmp_path / "results"
-    code = cli.main(["--dataset", str(DATASET), "--llm", "none", "--embeddings", "hashing", "--configs",
-                     "vector_only,hybrid_rerank", "--out", str(out)])
+    code = cli.main(
+        [
+            "--dataset",
+            str(DATASET),
+            "--llm",
+            "none",
+            "--embeddings",
+            "hashing",
+            "--configs",
+            "vector_only,hybrid_rerank",
+            "--out",
+            str(out),
+        ]
+    )
     assert code == 0
     data = json.loads((out / "evaluation_results.json").read_text())
     assert {r["label"] for r in data["rag"]} == {"vector_only", "hybrid_rerank"}

@@ -35,7 +35,9 @@ class KeyVaultSecretProvider:
             from azure.identity import DefaultAzureCredential
             from azure.keyvault.secrets import SecretClient
         except ImportError as exc:  # pragma: no cover - depends on optional extra
-            raise ConfigurationError("Key Vault support needs the 'azure' extra: pip install '.[azure]'") from exc
+            raise ConfigurationError(
+                "Key Vault support needs the 'azure' extra: pip install '.[azure]'"
+            ) from exc
         self._client = SecretClient(vault_url=vault_url, credential=DefaultAzureCredential())
         self._cache: dict[str, str | None] = {}
 

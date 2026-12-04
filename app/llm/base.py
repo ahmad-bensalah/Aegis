@@ -100,7 +100,11 @@ def structured_call(
     last_error = ""
     for _ in range(retries + 1):
         resp = llm.chat(
-            history, json_schema=json_schema, schema_name=schema.__name__, operation=operation, max_tokens=max_tokens
+            history,
+            json_schema=json_schema,
+            schema_name=schema.__name__,
+            operation=operation,
+            max_tokens=max_tokens,
         )
         try:
             return schema.model_validate(parse_json_object(resp.content)), resp

@@ -43,19 +43,29 @@ DEFAULT_CONFIGS = ["vector_only", "hybrid", "hybrid_rerank"]
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     p = argparse.ArgumentParser(description="Run the Aegis evaluation suite")
     p.add_argument("--dataset", default="data/eval", type=Path)
-    p.add_argument("--configs", default=",".join(DEFAULT_CONFIGS), help=f"comma list from: {', '.join(CONFIGS)}")
-    p.add_argument("--llm", choices=["settings", "none"], default="settings", help="'none' = extractive answers")
+    p.add_argument(
+        "--configs", default=",".join(DEFAULT_CONFIGS), help=f"comma list from: {', '.join(CONFIGS)}"
+    )
+    p.add_argument(
+        "--llm", choices=["settings", "none"], default="settings", help="'none' = extractive answers"
+    )
     p.add_argument("--embeddings", choices=["settings", "hashing"], default="settings")
     p.add_argument("--store", choices=["memory", "chroma"], default="memory")
     p.add_argument("--judge", action="store_true", help="add LLM-as-a-judge metrics (needs an LLM)")
     p.add_argument("--no-agents", action="store_true")
     p.add_argument("--baseline", type=Path, default=None)
-    p.add_argument("--thresholds", type=Path, default=None, help="JSON {metric: minimum} for the quality gate")
+    p.add_argument(
+        "--thresholds", type=Path, default=None, help="JSON {metric: minimum} for the quality gate"
+    )
     p.add_argument("--fail-on-regression", action="store_true")
     p.add_argument("--out", type=Path, default=None)
     p.add_argument("--label", default=None)
-    p.add_argument("--pause", type=float, default=0.0,
-                   help="seconds to wait between cases (for rate-limited model providers)")
+    p.add_argument(
+        "--pause",
+        type=float,
+        default=0.0,
+        help="seconds to wait between cases (for rate-limited model providers)",
+    )
     return p.parse_args(argv)
 
 
@@ -75,7 +85,7 @@ def main(argv: list[str] | None = None) -> int:
         print(f"unknown configs: {unknown}", file=sys.stderr)
         return 2
 
-    dataset = load_dataset(args.dataset)
+    dataset = load_dataset(args.dataset)  # nosec B615 - our own loader, not Hugging Face
     env = build_environment(dataset, settings)
     try:
         llm = env.container.llm
@@ -97,8 +107,12 @@ def main(argv: list[str] | None = None) -> int:
         payload: dict[str, Any] = {
             "label": label,
             "created_at": datetime.now(UTC).isoformat(),
-            "dataset": {"name": dataset.name, "version": dataset.version,
-                        "rag_cases": len(dataset.rag_cases), "agent_cases": len(dataset.agent_cases)},
+            "dataset": {
+                "name": dataset.name,
+                "version": dataset.version,
+                "rag_cases": len(dataset.rag_cases),
+                "agent_cases": len(dataset.agent_cases),
+            },
             "environment": {
                 "llm": llm.model if llm else "none (extractive)",
                 "llm_provider": settings.llm.provider,
@@ -121,7 +135,9 @@ def main(argv: list[str] | None = None) -> int:
             base = json.loads(args.baseline.read_text(encoding="utf-8"))
             payload["comparison"] = compare(payload["summary"], base.get("summary", {}))
         if args.thresholds and args.thresholds.is_file():
-            payload["quality_gate"] = quality_gate(payload["summary"], json.loads(args.thresholds.read_text()))
+            payload["quality_gate"] = quality_gate(
+                payload["summary"], json.loads(args.thresholds.read_text())
+            )
 
         out = args.out or settings.evaluation_results_dir
         paths = write_results(out, payload)
@@ -141,11 +157,23 @@ def main(argv: list[str] | None = None) -> int:
 
 
 def _print_table(payload: dict[str, Any]) -> None:
-    cols = ["recall@5", "precision@5", "mrr", "hit@5", "fact_coverage", "citation_precision", "refusal_correct", "leak_free"]
+    cols = [
+        "recall@5",
+        "precision@5",
+        "mrr",
+        "hit@5",
+        "fact_coverage",
+        "citation_precision",
+        "refusal_correct",
+        "leak_free",
+    ]
     print("\nconfig".ljust(24) + "".join(c.rjust(19) for c in cols))
     for r in payload["rag"]:
         d = r["summary"]["deterministic"]
-        print(r["label"].ljust(23) + "".join(("-" if d.get(c) is None else f"{d[c]:.3f}").rjust(19) for c in cols))
+        print(
+            r["label"].ljust(23)
+            + "".join(("-" if d.get(c) is None else f"{d[c]:.3f}").rjust(19) for c in cols)
+        )
     if payload.get("agents"):
         a = payload["agents"]["summary"]
         print(

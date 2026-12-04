@@ -66,7 +66,9 @@ def _doc_matches(doc: DocumentRecord, filters: dict[str, Any]) -> bool:
     for key, expected in filters.items():
         if key not in DOCUMENT_LEVEL_FILTERS:
             continue
-        actual: Any = doc.id if key == "document_id" else getattr(doc, "name" if key == "document_name" else key)
+        actual: Any = (
+            doc.id if key == "document_id" else getattr(doc, "name" if key == "document_name" else key)
+        )
         if key == "tags":
             wanted = expected if isinstance(expected, list) else [expected]
             if not set(wanted) & set(actual or []):
@@ -184,7 +186,9 @@ class RetrievalPipeline:
         strategy: dict[str, Any] = {
             "vector_store": self.store.name,
             "hybrid": cfg.hybrid,
-            "fusion": "native" if self.store.supports_native_hybrid and cfg.hybrid else (cfg.fusion if cfg.hybrid else "none"),
+            "fusion": "native"
+            if self.store.supports_native_hybrid and cfg.hybrid
+            else (cfg.fusion if cfg.hybrid else "none"),
             "alpha": cfg.alpha,
             "reranker": cfg.reranker,
             "top_k": cfg.top_k,
@@ -195,7 +199,9 @@ class RetrievalPipeline:
             with timed("retrieval.authorize", timings):
                 ids = self.allowed_document_ids(principal, filters)
             queries = self._expand_queries(query, cfg, strategy)
-            trace = RetrievalTrace(original_query=query, queries=queries, strategy=strategy, timings_ms=timings)
+            trace = RetrievalTrace(
+                original_query=query, queries=queries, strategy=strategy, timings_ms=timings
+            )
             # Pydantic copies the dict on validation: keep writing into the trace's own copy.
             timings = trace.timings_ms
             if not ids:
@@ -242,7 +248,9 @@ class RetrievalPipeline:
             reranker = self.reranker(cfg.reranker)
             strategy["reranker_used"] = reranker.name
             with timed("retrieval.rerank", timings):
-                hits = reranker.rerank(query, hits, max(cfg.rerank_top_n, cfg.top_k) if reranker.name != "none" else cfg.top_k)
+                hits = reranker.rerank(
+                    query, hits, max(cfg.rerank_top_n, cfg.top_k) if reranker.name != "none" else cfg.top_k
+                )
 
             hits = hits[: cfg.top_k]
             if hits and cfg.relative_score_cutoff > 0:

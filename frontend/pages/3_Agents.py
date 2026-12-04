@@ -18,6 +18,57 @@ st.caption("The agent writes a plan, runs tools that are checked against your pe
 STATUS_ICON = {"completed": "✅", "awaiting_approval": "⏸️", "rejected": "⛔", "blocked": "🛡️", "failed": "❌", "running": "…"}
 
 
+LABELS = {"__start__": "start", "__end__": "end", "guard": "guard\nscreen the task", "plan": "plan\nchecked tool plan",
+          "act": "act\nrun one tool", "synthesize": "synthesize\ngrounded answer"}
+
+
+@st.cache_data(ttl=600, show_spinner=False)
+def workflow(token: str) -> dict:
+    return client.get("/api/v1/agents/workflow")
+
+
+def run_path(run: dict) -> list[str]:
+    path = ["__start__", "guard"]
+    if run["status"] == "blocked":
+        return [*path, "__end__"]
+    if run.get("plan"):
+        path.append("plan")
+    if run.get("steps"):
+        path.append("act")
+    if run.get("answer") and run["status"] in {"completed", "rejected"}:
+        path.append("synthesize")
+    if run["status"] != "running":
+        path.append("__end__")
+    return path
+
+
+def workflow_dot(graph: dict, visited: list[str] | None = None, compact: bool = False) -> str:
+    """Graphviz source for the compiled LangGraph graph; visited nodes are highlighted."""
+    seen = set(visited or [])
+    lines = [
+        "digraph G {",
+        '  rankdir=LR; bgcolor="transparent"; nodesep=0.3; ranksep=0.45;',
+        '  size="7,2";' if compact else '',
+        '  node [fontname="Helvetica", fontsize=14, style="rounded,filled", shape=box, color="#c9cfd8", '
+        'fillcolor="#f6f7f9", fontcolor="#1f2933"];',
+        '  edge [color="#9aa5b1", fontname="Helvetica", fontsize=9];',
+    ]
+    for n in graph["nodes"]:
+        label = LABELS.get(n, n) if not compact else LABELS.get(n, n).split("\n")[0]
+        shape = "ellipse" if n.startswith("__") else "box"
+        fill = '"#1f4e79", fontcolor="white", color="#1f4e79"' if n in seen else '"#f6f7f9"'
+        lines.append(f'  "{n}" [label="{label}", shape={shape}, fillcolor={fill}];')
+    for e in graph["edges"]:
+        hot = e["source"] in seen and e["target"] in seen and visited and (
+            visited.index(e["target"]) == visited.index(e["source"]) + 1 or e["source"] == e["target"]
+        )
+        style = "dashed" if e["conditional"] else "solid"
+        color = '"#1f4e79", penwidth=2' if hot else '"#9aa5b1"'
+        lines.append(f'  "{e["source"]}" -> "{e["target"]}" [style={style}, color={color}];')
+    lines.append("}")
+    return "\n".join(lines)
+
+
 def show_run(run: dict) -> None:
     st.markdown(f"**{STATUS_ICON.get(run['status'], '')} {run['status'].replace('_', ' ')}** · run `{run['run_id'][:12]}`"
                 + (f" · {run['duration_ms']:.0f} ms" if run.get("duration_ms") else ""))
@@ -65,6 +116,12 @@ def show_run(run: dict) -> None:
                         st.rerun()
                     except client.APIError as exc:
                         client.show_error(exc)
+    try:
+        graph = workflow(st.session_state.get("token", ""))
+        with st.expander("Path through the LangGraph workflow", expanded=False):
+            st.graphviz_chart(workflow_dot(graph, run_path(run), compact=True), use_container_width=False)
+    except client.APIError:
+        pass
     ans = run.get("answer")
     if ans:
         st.markdown("**Answer**")
@@ -76,7 +133,7 @@ def show_run(run: dict) -> None:
         st.json(run.get("audit_log", []), expanded=False)
 
 
-tab_run, tab_history = st.tabs(["New task", "History"])
+tab_run, tab_graph, tab_history = st.tabs(["New task", "Workflow graph", "History"])
 with tab_run:
     examples = [
         "Summarize the incident response runbook.",
@@ -94,6 +151,28 @@ with tab_run:
     if st.session_state.get("last_run"):
         with st.container(border=True):
             show_run(st.session_state["last_run"])
+
+with tab_graph:
+    st.caption("The agent's LangGraph state machine, read from the compiled graph (`graph.get_graph()`). "
+               "Dashed edges are conditional routes; the highlighted path is the last run.")
+    try:
+        graph = workflow(st.session_state.get("token", ""))
+        last = st.session_state.get("last_run")
+        st.graphviz_chart(workflow_dot(graph, run_path(last) if last else None), use_container_width=True)
+        notes = [
+            ("guard", "Screens the task for prompt injection. Blocked tasks end here."),
+            ("plan", "Writes every tool call up front; code checks the plan before anything runs."),
+            ("act", "Runs one step through the tool registry (permission, schema, timeout); loops until the "
+                    "plan is done and pauses on high-risk tools. Resumed runs enter here."),
+            ("synthesize", "Builds the cited answer from the collected evidence."),
+        ]
+        for col, (name, text) in zip(st.columns(4), notes, strict=True):
+            col.markdown(f"**{name}**")
+            col.caption(text)
+        with st.expander("Mermaid source (from LangGraph)"):
+            st.code(graph["mermaid"], language="text")
+    except client.APIError as exc:
+        client.show_error(exc)
 
 with tab_history:
     try:

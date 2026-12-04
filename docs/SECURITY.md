@@ -100,6 +100,7 @@ any model or tool sees them; the stored document is unchanged and flagged.
 | Chroma shared between API and MCP containers | two processes on one local store | single process, or Azure AI Search |
 | Thread-based tool timeouts | Python cannot kill threads | tools are read-only, so a late result is only wasted work |
 | Dependencies | upstream vulnerabilities | `pip-audit` and Bandit in CI |
+| ChromaDB advisories PYSEC-2026-311, -3813, -3814, -3815 (no fixed release yet) | they concern Chroma's HTTP server and its auth providers | Aegis embeds Chroma in-process and never starts that server; the IDs are ignored in CI with this justification and must be re-checked on every Chroma upgrade |
 
 ## Security tests
 

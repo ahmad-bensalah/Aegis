@@ -86,7 +86,7 @@ class RAGQueryRequest(BaseModel):
 
     question: str = Field(min_length=1, max_length=20000)
     options: RetrievalOptions | None = None
-    filters: dict[str, Any] | None = Field(default=None, description="e.g. {\"document_name\": \"policy.pdf\"}")
+    filters: dict[str, Any] | None = Field(default=None, description='e.g. {"document_name": "policy.pdf"}')
     conversation_id: str | None = Field(default=None, pattern=CONVERSATION_ID)
 
 
@@ -118,7 +118,7 @@ class DevTokenRequest(BaseModel):
 
 class TokenResponse(BaseModel):
     access_token: str
-    token_type: str = "bearer"
+    token_type: str = "bearer"  # noqa: S105 - OAuth token type, not a secret
     expires_in: int
 
 

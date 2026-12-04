@@ -34,6 +34,16 @@ aegis-eval --llm none --embeddings hashing          # offline evaluation
 - Markers: `integration`, `ollama` (needs a running Ollama), `azure` (needs credentials).
   CI runs `-m "not ollama and not azure"`.
 
+## CI/CD
+
+- `.github/workflows/ci.yml`: lint, format, types, tests (3.11/3.12), offline evaluation,
+  Bandit, pip-audit, Docker build + smoke test. Reproduce locally with the commands above.
+- `.github/workflows/cd.yml`: publishes `ghcr.io/<owner>/aegis` on pushes to `main` and on
+  `v*` tags. The Azure deploy job is opt-in (`AZURE_DEPLOY=true` repository variable plus OIDC
+  secrets `AZURE_CLIENT_ID`, `AZURE_TENANT_ID`, `AZURE_SUBSCRIPTION_ID` and variables
+  `AZURE_RESOURCE_GROUP`, `AZURE_CONTAINER_APP`).
+- Release: `git tag v0.1.0 && git push origin v0.1.0` publishes `ghcr.io/<owner>/aegis:0.1.0`.
+
 ## Adding things
 
 **A tool.** Add input/output models and a handler in `app/agents/tools/document_tools.py`,

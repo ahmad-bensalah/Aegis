@@ -8,15 +8,91 @@ THIRD_PARTY_NOTICES.md). Changes: split into ``tokenize`` (unigrams, used by BM2
 
 from __future__ import annotations
 
+import itertools
 import re
 
 STOP_WORDS = frozenset(
-    """
-    a about after all also an and any are as at be been before but by can could did do does for from had has
-    have how i if in into is it its may more most no not of on or our out over so some such than that the
-    their them then there these they this those to too under up us was we were what when where which while
-    who why will with would you your
-    """.split()
+    [
+        "a",
+        "about",
+        "after",
+        "all",
+        "also",
+        "an",
+        "and",
+        "any",
+        "are",
+        "as",
+        "at",
+        "be",
+        "been",
+        "before",
+        "but",
+        "by",
+        "can",
+        "could",
+        "did",
+        "do",
+        "does",
+        "for",
+        "from",
+        "had",
+        "has",
+        "have",
+        "how",
+        "i",
+        "if",
+        "in",
+        "into",
+        "is",
+        "it",
+        "its",
+        "may",
+        "more",
+        "most",
+        "no",
+        "not",
+        "of",
+        "on",
+        "or",
+        "our",
+        "out",
+        "over",
+        "so",
+        "some",
+        "such",
+        "than",
+        "that",
+        "the",
+        "their",
+        "them",
+        "then",
+        "there",
+        "these",
+        "they",
+        "this",
+        "those",
+        "to",
+        "too",
+        "under",
+        "up",
+        "us",
+        "was",
+        "we",
+        "were",
+        "what",
+        "when",
+        "where",
+        "which",
+        "while",
+        "who",
+        "why",
+        "will",
+        "with",
+        "would",
+        "you",
+        "your",
+    ]
 )
 
 _TOKEN = re.compile(r"[a-z0-9]+")
@@ -35,4 +111,4 @@ def tokenize(text: str) -> list[str]:
 
 def terms(text: str) -> list[str]:
     tokens = tokenize(text)
-    return tokens + [f"{a}:{b}" for a, b in zip(tokens, tokens[1:], strict=False)]
+    return tokens + [f"{a}:{b}" for a, b in itertools.pairwise(tokens)]

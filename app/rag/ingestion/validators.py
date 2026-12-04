@@ -27,7 +27,9 @@ MAX_DOCX_RATIO = 100  # uncompressed / compressed
 def detect_extension(filename: str, allowed: list[str]) -> str:
     ext = PurePath(filename).suffix.lower()
     if ext not in allowed or ext not in CONTENT_TYPES:
-        raise UnsupportedMediaType(f"File type '{ext or 'none'}' is not allowed. Allowed: {', '.join(allowed)}")
+        raise UnsupportedMediaType(
+            f"File type '{ext or 'none'}' is not allowed. Allowed: {', '.join(allowed)}"
+        )
     return ext
 
 

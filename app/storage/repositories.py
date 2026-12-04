@@ -35,7 +35,7 @@ def _chunk_record(row: ChunkRow, doc: DocumentRow) -> ChunkRecord:
         page_number=row.page_number,
         text=row.text,
         source=doc.source,
-        visibility=doc.visibility,  # type: ignore[arg-type]
+        visibility=doc.visibility,
         ingested_at=row.created_at,
         injection_score=row.injection_score,
     )
@@ -75,7 +75,9 @@ class DocumentRepository:
     # --- reads ------------------------------------------------------------------------
     def find_by_hash(self, tenant_id: str, sha256: str) -> DocumentRecord | None:
         with self.db.session() as s:
-            row = s.scalar(select(DocumentRow).where(DocumentRow.tenant_id == tenant_id, DocumentRow.sha256 == sha256))
+            row = s.scalar(
+                select(DocumentRow).where(DocumentRow.tenant_id == tenant_id, DocumentRow.sha256 == sha256)
+            )
             return DocumentRecord.model_validate(row) if row else None
 
     def find_by_name(self, tenant_id: str, name: str) -> DocumentRecord | None:
@@ -102,7 +104,9 @@ class DocumentRepository:
                 return None
             return DocumentRecord.model_validate(row)
 
-    def list_readable(self, principal: Principal, *, limit: int = 100, offset: int = 0) -> list[DocumentRecord]:
+    def list_readable(
+        self, principal: Principal, *, limit: int = 100, offset: int = 0
+    ) -> list[DocumentRecord]:
         with self.db.session() as s:
             rows = s.scalars(
                 select(DocumentRow)
@@ -120,7 +124,12 @@ class DocumentRepository:
 
     def count_for_tenant(self, tenant_id: str) -> int:
         with self.db.session() as s:
-            return int(s.scalar(select(func.count()).select_from(DocumentRow).where(DocumentRow.tenant_id == tenant_id)) or 0)
+            return int(
+                s.scalar(
+                    select(func.count()).select_from(DocumentRow).where(DocumentRow.tenant_id == tenant_id)
+                )
+                or 0
+            )
 
     # --- chunks -----------------------------------------------------------------------
     def chunks_for_tenant(self, tenant_id: str) -> list[ChunkRecord]:
@@ -209,11 +218,17 @@ class ConversationRepository:
         with self.db.session() as s:
             s.add(
                 ConversationTurnRow(
-                    tenant_id=tenant_id, user_id=user_id, conversation_id=conversation_id, role=role, content=content
+                    tenant_id=tenant_id,
+                    user_id=user_id,
+                    conversation_id=conversation_id,
+                    role=role,
+                    content=content,
                 )
             )
 
-    def recent(self, tenant_id: str, user_id: str, conversation_id: str, limit: int = 10) -> list[tuple[str, str]]:
+    def recent(
+        self, tenant_id: str, user_id: str, conversation_id: str, limit: int = 10
+    ) -> list[tuple[str, str]]:
         with self.db.session() as s:
             rows = s.scalars(
                 select(ConversationTurnRow)
@@ -232,9 +247,19 @@ class MemoryRepository:
     def __init__(self, db: Database):
         self.db = db
 
-    def add(self, tenant_id: str, user_id: str, kind: str, content: str, source_run_id: str | None = None) -> None:
+    def add(
+        self, tenant_id: str, user_id: str, kind: str, content: str, source_run_id: str | None = None
+    ) -> None:
         with self.db.session() as s:
-            s.add(MemoryRow(tenant_id=tenant_id, user_id=user_id, kind=kind, content=content, source_run_id=source_run_id))
+            s.add(
+                MemoryRow(
+                    tenant_id=tenant_id,
+                    user_id=user_id,
+                    kind=kind,
+                    content=content,
+                    source_run_id=source_run_id,
+                )
+            )
 
     def list(self, tenant_id: str, user_id: str, limit: int = 200) -> list[MemoryRow]:
         with self.db.session() as s:
@@ -252,7 +277,9 @@ class MemoryRepository:
 
     def clear(self, tenant_id: str, user_id: str) -> int:
         with self.db.session() as s:
-            result = s.execute(delete(MemoryRow).where(MemoryRow.tenant_id == tenant_id, MemoryRow.user_id == user_id))
+            result = s.execute(
+                delete(MemoryRow).where(MemoryRow.tenant_id == tenant_id, MemoryRow.user_id == user_id)
+            )
             return int(result.rowcount or 0)  # type: ignore[attr-defined]
 
 
@@ -268,7 +295,10 @@ class AuditRepository:
         with self.db.session() as s:
             rows = list(
                 s.scalars(
-                    select(AuditRow).where(AuditRow.tenant_id == tenant_id).order_by(AuditRow.id.desc()).limit(limit)
+                    select(AuditRow)
+                    .where(AuditRow.tenant_id == tenant_id)
+                    .order_by(AuditRow.id.desc())
+                    .limit(limit)
                 ).all()
             )
             for r in rows:

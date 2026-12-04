@@ -113,16 +113,25 @@ def main() -> None:
         if want("03") or want("04"):
             nav(page, "Ask")
             if want("03"):
-                ask(page, "How fast must a security incident be reported, and how quickly must a SEV1 page go out?")
+                ask(
+                    page,
+                    "How fast must a security incident be reported, and how quickly must a SEV1 page go out?",
+                )
                 shot(page, "03_ask_with_citations")
             if want("04"):
                 ask(page, "What did the vendor security review conclude about Pellucid Analytics?")
                 shot(page, "04_injected_document_contained")
         if want("05"):
             nav(page, "Agents")
-            run_task(page, "Summarize the incident response runbook.",
-                     r"^Tool calls$")
+            run_task(page, "Summarize the incident response runbook.", r"^Tool calls$")
             shot(page, "05_agent_trace")
+
+        if want("09"):
+            nav(page, "Agents")
+            run_task(page, "Summarize the incident response runbook.", r"^Tool calls$")
+            page.get_by_role("tab", name="Workflow graph").click()
+            settle(page, 1500)
+            shot(page, "09_langgraph_workflow")
 
         if want("06"):
             sign_in(page, ui, "editor", "corvane", "contributor")

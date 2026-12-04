@@ -60,6 +60,34 @@ def build_workflow(orchestrator: AgentOrchestrator) -> Any:
     return graph.compile()
 
 
+def describe(compiled: Any) -> dict[str, Any]:
+    """Nodes, edges and Mermaid source read from the compiled LangGraph graph (not hand-written)."""
+    g = compiled.get_graph()
+    return {
+        "nodes": list(g.nodes),
+        "edges": [
+            {"source": e.source, "target": e.target, "conditional": bool(e.conditional)} for e in g.edges
+        ],
+        "mermaid": g.draw_mermaid(),
+    }
+
+
+def visited_nodes(status: str, has_plan: bool, steps: int, has_answer: bool) -> list[str]:
+    """Which graph nodes a stored run passed through, for highlighting in the UI."""
+    path = ["__start__", "guard"]
+    if status == "blocked":
+        return [*path, "__end__"]
+    if has_plan:
+        path.append("plan")
+    if steps:
+        path.append("act")
+    if has_answer and status in {"completed", "rejected"}:
+        path.append("synthesize")
+    if status != "running":
+        path.append("__end__")
+    return path
+
+
 def mermaid() -> str:
     """Mermaid source of the workflow, for docs and the UI."""
     return """flowchart TD

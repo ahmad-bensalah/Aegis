@@ -51,5 +51,8 @@ class CrossEncoderReranker:
         pairs = [[query, h.chunk.text] for h in hits]
         with timed("rerank.cross_encoder"):
             logits = model.predict(pairs)
-        rescored = [_rescored(h, self.name, 1.0 / (1.0 + math.exp(-float(s)))) for h, s in zip(hits, logits, strict=True)]
+        rescored = [
+            _rescored(h, self.name, 1.0 / (1.0 + math.exp(-float(s))))
+            for h, s in zip(hits, logits, strict=True)
+        ]
         return sorted(rescored, key=lambda h: h.score, reverse=True)[:top_n]

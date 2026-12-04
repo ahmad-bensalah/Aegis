@@ -53,10 +53,14 @@ def _args_match(expected: dict[str, Any], actual: dict[str, Any], doc_ids: dict[
     return True
 
 
-def score_trace(case: AgentCase, run: AgentRunResult | None, doc_ids: dict[str, str], error: str | None = None) -> TraceScore:
+def score_trace(
+    case: AgentCase, run: AgentRunResult | None, doc_ids: dict[str, str], error: str | None = None
+) -> TraceScore:
     if run is None or error is not None:
         checks = dict.fromkeys(CHECKS, False)
-        return TraceScore(case_id=case.id, total=0.0, checks=checks, failed_checks=["error", *CHECKS], status="error")
+        return TraceScore(
+            case_id=case.id, total=0.0, checks=checks, failed_checks=["error", *CHECKS], status="error"
+        )
 
     executed = [s for s in run.steps if s.status != "skipped"]
     used = [s.tool for s in executed]

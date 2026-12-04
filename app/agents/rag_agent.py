@@ -82,6 +82,10 @@ class RAGAgent:
         merged = merge_evidence(evidence)
         if not merged:
             failed = [r for r in records if r.status not in {"ok", "skipped"}]
-            reason = "all_tool_calls_failed" if failed and len(failed) == len(records) else "no_accessible_evidence"
+            reason = (
+                "all_tool_calls_failed"
+                if failed and len(failed) == len(records)
+                else "no_accessible_evidence"
+            )
             return refusal(reason, [], self.generator.mode, None)
         return self.generator.answer(task, merged, history=history)

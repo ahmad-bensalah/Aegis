@@ -76,5 +76,8 @@ def summarize(scores: list[TraceScore]) -> dict[str, Any]:
         "invalid_tool_calls": sum(s.invalid_tool_calls for s in scores),
         "failed_tool_calls": sum(s.failed_tool_calls for s in scores),
         "errors": sum(1 for s in scores if s.status == "error"),
-        "latency_ms": {"p50": round(percentile(latencies, 0.5), 2), "p95": round(percentile(latencies, 0.95), 2)},
+        "latency_ms": {
+            "p50": round(percentile(latencies, 0.5), 2),
+            "p95": round(percentile(latencies, 0.95), 2),
+        },
     }

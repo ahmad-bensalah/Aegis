@@ -40,9 +40,15 @@ def _header(scope: Scope, name: bytes) -> str | None:
     return None
 
 
-async def _send_json(send: Send, status: int, body: dict[str, Any], extra: list[tuple[bytes, bytes]] | None = None) -> None:
+async def _send_json(
+    send: Send, status: int, body: dict[str, Any], extra: list[tuple[bytes, bytes]] | None = None
+) -> None:
     payload = json.dumps(body).encode()
-    headers = [(b"content-type", b"application/json"), (b"content-length", str(len(payload)).encode()), *(extra or [])]
+    headers = [
+        (b"content-type", b"application/json"),
+        (b"content-length", str(len(payload)).encode()),
+        *(extra or []),
+    ]
     await send({"type": "http.response.start", "status": status, "headers": headers})
     await send({"type": "http.response.body", "body": payload})
 
@@ -85,7 +91,13 @@ class RequestContextMiddleware:
         finally:
             ms = round((time.perf_counter() - start) * 1000, 2)
             latency.observe("http.request", ms)
-            log.info("http_request", method=scope.get("method"), path=path, status=status_holder["status"], duration_ms=ms)
+            log.info(
+                "http_request",
+                method=scope.get("method"),
+                path=path,
+                status=status_holder["status"],
+                duration_ms=ms,
+            )
             request_id_var.reset(rid_token)
             tenant_id_var.reset(tid_token)
 
@@ -101,7 +113,9 @@ class BodySizeLimitMiddleware:
             return
         declared = _header(scope, b"content-length")
         if declared is not None and declared.isdigit() and int(declared) > self.max_bytes:
-            await _send_json(send, 413, {"error": {"code": "payload_too_large", "message": "Request body is too large"}})
+            await _send_json(
+                send, 413, {"error": {"code": "payload_too_large", "message": "Request body is too large"}}
+            )
             return
 
         received = 0
@@ -127,7 +141,9 @@ class BodySizeLimitMiddleware:
 
         await self.app(scope, limited_receive, guarded_send)
         if too_large and not started:
-            await _send_json(send, 413, {"error": {"code": "payload_too_large", "message": "Request body is too large"}})
+            await _send_json(
+                send, 413, {"error": {"code": "payload_too_large", "message": "Request body is too large"}}
+            )
 
 
 class RateLimitMiddleware:
@@ -152,7 +168,13 @@ class RateLimitMiddleware:
             await _send_json(
                 send,
                 429,
-                {"error": {"code": "rate_limited", "message": "Too many requests", "request_id": request_id_var.get()}},
+                {
+                    "error": {
+                        "code": "rate_limited",
+                        "message": "Too many requests",
+                        "request_id": request_id_var.get(),
+                    }
+                },
                 extra=[(b"retry-after", str(int(retry_after) + 1).encode())],
             )
             return

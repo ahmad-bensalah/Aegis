@@ -133,7 +133,9 @@ def build_container(
 
     generator = GroundedGenerator(llm_provider, min_evidence_score=settings.retrieval.min_evidence_score)
     registry = ToolRegistry(TOOLS, settings.agents.allowed_tools, settings.agents.tool_timeout_seconds)
-    services = ToolServices(settings=settings, repo=documents, pipeline=pipeline, generator=generator, ingestion=ingestion)
+    services = ToolServices(
+        settings=settings, repo=documents, pipeline=pipeline, generator=generator, ingestion=ingestion
+    )
     orchestrator = AgentOrchestrator(
         settings=settings,
         registry=registry,

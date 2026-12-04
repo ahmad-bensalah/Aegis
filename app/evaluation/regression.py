@@ -45,7 +45,12 @@ def compare(current: dict[str, Any], baseline: dict[str, Any], tolerance: float 
             regressions.append(metric)
         elif better:
             improvements.append(metric)
-    return {"tolerance": tolerance, "deltas": deltas, "regressions": regressions, "improvements": improvements}
+    return {
+        "tolerance": tolerance,
+        "deltas": deltas,
+        "regressions": regressions,
+        "improvements": improvements,
+    }
 
 
 def quality_gate(summary: dict[str, Any], thresholds: dict[str, float]) -> dict[str, Any]:

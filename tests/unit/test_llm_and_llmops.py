@@ -30,7 +30,9 @@ class _FakeCompletions:
 
 def _response(content: str | None = None, tool_calls: list[Any] | None = None) -> Any:
     message = SimpleNamespace(content=content, tool_calls=tool_calls)
-    usage = SimpleNamespace(prompt_tokens=100, completion_tokens=20, prompt_tokens_details=SimpleNamespace(cached_tokens=40))
+    usage = SimpleNamespace(
+        prompt_tokens=100, completion_tokens=20, prompt_tokens_details=SimpleNamespace(cached_tokens=40)
+    )
     return SimpleNamespace(choices=[SimpleNamespace(message=message, finish_reason="stop")], usage=usage)
 
 
@@ -44,7 +46,9 @@ def _bad_request() -> openai.BadRequestError:
 
 
 def test_chat_parses_content_usage_and_tool_calls() -> None:
-    call = SimpleNamespace(id="c1", function=SimpleNamespace(name="search_documents", arguments='{"query":"x"}'))
+    call = SimpleNamespace(
+        id="c1", function=SimpleNamespace(name="search_documents", arguments='{"query":"x"}')
+    )
     client = _client([_response("hi", [call])])
     llm = OpenAIChatProvider(client, "qwen2.5:3b", "ollama")
     resp = llm.chat([ChatMessage(role="user", content="hello")], tools=[{"type": "function"}])
@@ -71,7 +75,11 @@ def test_api_errors_become_provider_errors() -> None:
 
 @pytest.mark.parametrize(
     ("text", "expected"),
-    [('{"a": 1}', {"a": 1}), ('```json\n{"a": 2}\n```', {"a": 2}), ('Sure! {"a": 3} hope it helps', {"a": 3})],
+    [
+        ('{"a": 1}', {"a": 1}),
+        ('```json\n{"a": 2}\n```', {"a": 2}),
+        ('Sure! {"a": 3} hope it helps', {"a": 3}),
+    ],
 )
 def test_parse_json_object(text: str, expected: dict[str, Any]) -> None:
     assert parse_json_object(text) == expected
@@ -84,8 +92,18 @@ def test_parse_json_object_rejects_non_objects() -> None:
 
 
 def test_cost_estimate_uses_registry_and_reports_unknown() -> None:
-    reg = ModelRegistry(extra={"paid": ModelInfo(name="paid", provider="azure_openai", kind="chat",
-                                                 input_per_million=1.0, cached_input_per_million=0.1, output_per_million=4.0)})
+    reg = ModelRegistry(
+        extra={
+            "paid": ModelInfo(
+                name="paid",
+                provider="azure_openai",
+                kind="chat",
+                input_per_million=1.0,
+                cached_input_per_million=0.1,
+                output_per_million=4.0,
+            )
+        }
+    )
     usage = Usage(input_tokens=1_000_000, cached_input_tokens=500_000, output_tokens=250_000)
     assert estimate_cost("paid", "azure_openai", usage, reg) == pytest.approx(0.5 + 0.05 + 1.0)
     assert estimate_cost("qwen2.5:3b", "ollama", usage, reg) == 0.0
@@ -96,9 +114,27 @@ def test_ledger_summary_and_latency() -> None:
     from app.llmops.cost_tracking import LedgerRow
 
     ledger = CostLedger()
-    ledger.record(LedgerRow(operation="chat", model="m", provider="p", usage=Usage(input_tokens=5), latency_ms=10, cost_usd=None))
-    ledger.record(LedgerRow(operation="chat", model="m", provider="p", usage=Usage(output_tokens=7), latency_ms=30,
-                            cost_usd=0.01, ok=False))
+    ledger.record(
+        LedgerRow(
+            operation="chat",
+            model="m",
+            provider="p",
+            usage=Usage(input_tokens=5),
+            latency_ms=10,
+            cost_usd=None,
+        )
+    )
+    ledger.record(
+        LedgerRow(
+            operation="chat",
+            model="m",
+            provider="p",
+            usage=Usage(output_tokens=7),
+            latency_ms=30,
+            cost_usd=0.01,
+            ok=False,
+        )
+    )
     s = ledger.summary()
     assert s["calls"] == 2 and s["calls_with_unknown_price"] == 1
     assert s["by_model"]["m"]["errors"] == 1 and s["by_model"]["m"]["avg_latency_ms"] == 20
@@ -126,5 +162,7 @@ def test_server_error_on_schema_falls_back_to_json_object() -> None:
     req = httpx.Request("POST", "http://x")
     crash = openai.InternalServerError("runner stopped", response=httpx.Response(500, request=req), body=None)
     client = _client([crash, _response('{"a": 1}')])
-    OpenAIChatProvider(client, "m", "ollama").chat([ChatMessage(role="user", content="x")], json_schema={"type": "object"})
+    OpenAIChatProvider(client, "m", "ollama").chat(
+        [ChatMessage(role="user", content="x")], json_schema={"type": "object"}
+    )
     assert client.chat.completions.kwargs[1]["response_format"] == {"type": "json_object"}

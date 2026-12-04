@@ -78,16 +78,24 @@ class ToolRegistry:
         return self._specs[name]
 
     def available_for(self, principal: Principal) -> list[ToolSpec]:
-        return [s for n, s in self._specs.items() if n in self.allowlist and has_permission(principal, s.permission)]
+        return [
+            s
+            for n, s in self._specs.items()
+            if n in self.allowlist and has_permission(principal, s.permission)
+        ]
 
-    def validate(self, principal: Principal, name: str, raw_args: str | dict[str, Any] | None) -> tuple[ToolSpec, ToolInput]:
+    def validate(
+        self, principal: Principal, name: str, raw_args: str | dict[str, Any] | None
+    ) -> tuple[ToolSpec, ToolInput]:
         spec = self.get(name)
         if not has_permission(principal, spec.permission):
             raise AuthorizationError(f"Not allowed to use tool '{name}'")
         try:
             args = spec.input_model.model_validate(parse_arguments(raw_args))
         except ValidationError as exc:
-            problems = "; ".join(f"{'.'.join(map(str, e['loc'])) or 'args'}: {e['msg']}" for e in exc.errors()[:5])
+            problems = "; ".join(
+                f"{'.'.join(map(str, e['loc'])) or 'args'}: {e['msg']}" for e in exc.errors()[:5]
+            )
             raise ValidationFailed(f"Invalid arguments for {name}: {problems}") from exc
         return spec, args
 

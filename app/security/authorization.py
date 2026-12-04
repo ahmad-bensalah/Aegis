@@ -70,11 +70,17 @@ def require_permission(principal: Principal, permission: Permission) -> None:
 class DocumentACL(Protocol):
     """The fields of a document that access decisions depend on."""
 
-    tenant_id: str
-    owner_id: str
-    visibility: str
-    allowed_users: list[str]
-    allowed_groups: list[str]
+    # Read-only properties, so both ORM rows and pydantic records (Literal visibility) match.
+    @property
+    def tenant_id(self) -> str: ...
+    @property
+    def owner_id(self) -> str: ...
+    @property
+    def visibility(self) -> str: ...
+    @property
+    def allowed_users(self) -> list[str]: ...
+    @property
+    def allowed_groups(self) -> list[str]: ...
 
 
 def can_read_document(principal: Principal, doc: DocumentACL) -> bool:

@@ -32,12 +32,14 @@ def test_chunk_words_overlap_and_coverage() -> None:
 
 @pytest.mark.parametrize(("size", "overlap"), [(0, 0), (5, 5), (5, -1)])
 def test_chunk_words_rejects_bad_settings(size: int, overlap: int) -> None:
-    with pytest.raises(ValueError, match="chunk_size|overlap"):
+    with pytest.raises(ValueError, match=r"chunk_size|overlap"):
         chunk_words("a b c", size, overlap)
 
 
 def test_chunk_document_keeps_page_numbers_and_stable_ids() -> None:
-    doc = ExtractedDocument(pages=[PageText(page_number=1, text="alpha " * 30), PageText(page_number=2, text="beta " * 5)])
+    doc = ExtractedDocument(
+        pages=[PageText(page_number=1, text="alpha " * 30), PageText(page_number=2, text="beta " * 5)]
+    )
     chunks = chunk_document("d" * 32, doc, chunk_size=20, overlap=5)
     assert [c.page_number for c in chunks] == [1, 1, 2]
     assert chunks[0].chunk_id == "d" * 32 + ":0000"
@@ -109,7 +111,9 @@ def test_ingest_stores_metadata_and_flags_injection(container: Container, alice:
 
 
 def test_ingest_pdf_keeps_page_numbers(container: Container, alice: Principal) -> None:
-    doc = container.ingestion.ingest(alice, "two.pdf", build_pdf(["Alpha page one text.", "Beta page two text."]))
+    doc = container.ingestion.ingest(
+        alice, "two.pdf", build_pdf(["Alpha page one text.", "Beta page two text."])
+    )
     pages = [c.page_number for c in container.documents.document_chunks("tenant-a", doc.id)]
     assert pages == [1, 2]
 

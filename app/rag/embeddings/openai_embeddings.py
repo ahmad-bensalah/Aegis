@@ -13,7 +13,9 @@ from app.llmops.tracing import span
 
 
 class OpenAIEmbeddings:
-    def __init__(self, client: openai.OpenAI, model: str, provider: str, *, dimensions: int, batch_size: int = 32):
+    def __init__(
+        self, client: openai.OpenAI, model: str, provider: str, *, dimensions: int, batch_size: int = 32
+    ):
         self.client = client
         self.model = model
         self.provider = provider
@@ -26,11 +28,16 @@ class OpenAIEmbeddings:
         for i in range(0, len(texts), self.batch_size):
             batch = texts[i : i + self.batch_size]
             start = time.perf_counter()
-            with span("embeddings.create", **{"llm.provider": self.provider, "llm.model": self.model, "batch": len(batch)}):
+            with span(
+                "embeddings.create",
+                **{"llm.provider": self.provider, "llm.model": self.model, "batch": len(batch)},
+            ):
                 try:
                     resp = self.client.embeddings.create(model=self.model, input=batch)
                 except openai.APIError as exc:
-                    raise ProviderError(f"{self.provider} embedding call failed ({type(exc).__name__})") from exc
+                    raise ProviderError(
+                        f"{self.provider} embedding call failed ({type(exc).__name__})"
+                    ) from exc
             elapsed = (time.perf_counter() - start) * 1000
             usage = Usage(input_tokens=getattr(resp.usage, "prompt_tokens", 0) or 0)
             latency.observe(f"embeddings.{operation}", elapsed)

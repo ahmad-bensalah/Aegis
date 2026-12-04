@@ -47,4 +47,6 @@ class AuditLogger:
             self.repo.write(row)
         except Exception:  # an audit failure must be visible but must not hide the original result
             log.exception("audit_write_failed", action=action)
-        log.info("audit", action=action, outcome=outcome, resource_type=resource_type, resource_id=resource_id)
+        log.info(
+            "audit", action=action, outcome=outcome, resource_type=resource_type, resource_id=resource_id
+        )

@@ -65,7 +65,9 @@ def _locate(quote: str, sources: list[ScoredChunk], preferred: int) -> int | Non
     return None
 
 
-def check_citations(answer_text: str, drafts: list[DraftCitation], sources: list[ScoredChunk]) -> CitationCheck:
+def check_citations(
+    answer_text: str, drafts: list[DraftCitation], sources: list[ScoredChunk]
+) -> CitationCheck:
     """Verify every quote verbatim against the sources.
 
     A quote that names the wrong source number but appears verbatim in another source is

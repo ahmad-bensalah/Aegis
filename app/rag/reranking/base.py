@@ -7,6 +7,7 @@ query), which is what the "enough evidence?" gate needs; fused scores are only r
 
 from __future__ import annotations
 
+import itertools
 from typing import Protocol
 
 from app.rag.models import ScoredChunk
@@ -51,10 +52,10 @@ class LexicalReranker:
         c = tokenize(text)
         c_set = set(c)
         unigram = len(set(q) & c_set) / len(set(q))
-        q_pairs = set(zip(q, q[1:], strict=False))
+        q_pairs = set(itertools.pairwise(q))
         if not q_pairs:
             return unigram
-        c_pairs = set(zip(c, c[1:], strict=False))
+        c_pairs = set(itertools.pairwise(c))
         pairs = len(q_pairs & c_pairs) / len(q_pairs)
         return (1 - self.pair_weight) * unigram + self.pair_weight * pairs
 

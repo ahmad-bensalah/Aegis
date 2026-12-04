@@ -37,7 +37,12 @@ def evaluation_results(
         if not isinstance(data, dict) or "summary" not in data:
             continue
         runs.append(
-            EvaluationRun(file=f.name, created_at=data.get("created_at"), label=data.get("label"), summary=data["summary"])
+            EvaluationRun(
+                file=f.name,
+                created_at=data.get("created_at"),
+                label=data.get("label"),
+                summary=data["summary"],
+            )
         )
         if latest is None:
             latest = data

@@ -150,7 +150,10 @@ class PromptInjectionDetector:
                     hit = True
                     matches.append(
                         InjectionMatch(
-                            family=family.name, start=m.start(), end=m.end(), excerpt=clean[m.start() : m.end()][:120]
+                            family=family.name,
+                            start=m.start(),
+                            end=m.end(),
+                            excerpt=clean[m.start() : m.end()][:120],
                         )
                     )
             if hit:
