@@ -108,3 +108,23 @@ def test_ledger_summary_and_latency() -> None:
         rec.observe("x", v)
     assert rec.summary()["x"]["p95_ms"] == 100
     assert percentile([5, 1, 3], 0.5) == 3
+
+
+def test_schema_sent_to_server_is_simplified() -> None:
+    from app.llm.openai_chat import simplify_schema
+    from app.rag.generation.generator import GeneratedAnswer
+
+    simple = simplify_schema(GeneratedAnswer.model_json_schema())
+    text = str(simple)
+    assert "$ref" not in text and "$defs" not in text and "maxLength" not in text
+    assert simple["properties"]["citations"]["items"]["properties"]["quote"] == {"type": "string"}
+    kept = simplify_schema({"type": "object", "properties": {"title": {"type": "string", "title": "Title"}}})
+    assert kept["properties"] == {"title": {"type": "string"}}
+
+
+def test_server_error_on_schema_falls_back_to_json_object() -> None:
+    req = httpx.Request("POST", "http://x")
+    crash = openai.InternalServerError("runner stopped", response=httpx.Response(500, request=req), body=None)
+    client = _client([crash, _response('{"a": 1}')])
+    OpenAIChatProvider(client, "m", "ollama").chat([ChatMessage(role="user", content="x")], json_schema={"type": "object"})
+    assert client.chat.completions.kwargs[1]["response_format"] == {"type": "json_object"}

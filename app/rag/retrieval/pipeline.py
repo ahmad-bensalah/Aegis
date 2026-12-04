@@ -54,6 +54,7 @@ class RetrievalOptions(BaseModel):
     similarity_threshold: float | None = Field(default=None, ge=0.0, le=1.0)
     min_evidence_score: float | None = Field(default=None, ge=0.0, le=1.0)
     context_window_neighbors: int | None = Field(default=None, ge=0, le=3)
+    relative_score_cutoff: float | None = Field(default=None, ge=0.0, le=1.0)
     required_keywords: list[str] | None = Field(default=None, max_length=10)
 
     def merged(self, base: RetrievalSettings) -> RetrievalSettings:
@@ -195,6 +196,8 @@ class RetrievalPipeline:
                 ids = self.allowed_document_ids(principal, filters)
             queries = self._expand_queries(query, cfg, strategy)
             trace = RetrievalTrace(original_query=query, queries=queries, strategy=strategy, timings_ms=timings)
+            # Pydantic copies the dict on validation: keep writing into the trace's own copy.
+            timings = trace.timings_ms
             if not ids:
                 s.set_attribute("rag.returned", 0)
                 return [], trace
@@ -242,6 +245,9 @@ class RetrievalPipeline:
                 hits = reranker.rerank(query, hits, max(cfg.rerank_top_n, cfg.top_k) if reranker.name != "none" else cfg.top_k)
 
             hits = hits[: cfg.top_k]
+            if hits and cfg.relative_score_cutoff > 0:
+                floor = hits[0].score * cfg.relative_score_cutoff
+                hits = [h for h in hits if h.score >= floor]
             if cfg.context_window_neighbors:
                 with timed("retrieval.context_window", timings):
                     hits = enrich_with_neighbors(

@@ -45,7 +45,7 @@ class ApprovalRequired(Exception):
     def __init__(self, spec: ToolSpec, args: ToolInput):
         super().__init__(f"{spec.name} requires approval")
         self.spec = spec
-        self.args = args
+        self.tool_args = args
 
 
 def parse_arguments(raw: str | dict[str, Any] | None) -> dict[str, Any]:

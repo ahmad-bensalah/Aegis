@@ -24,9 +24,10 @@ def _avg(values: list[float | None]) -> float | None:
 
 
 class RAGEvaluator:
-    def __init__(self, env: EvalEnvironment, judge: LLMJudge | None = None):
+    def __init__(self, env: EvalEnvironment, judge: LLMJudge | None = None, pause: float = 0.0):
         self.env = env
         self.judge = judge
+        self.pause = pause
 
     def run_case(self, case: Any, options: RetrievalOptions) -> dict[str, Any]:
         principal = self.env.principals[case.user]
@@ -77,7 +78,11 @@ class RAGEvaluator:
         return row
 
     def run(self, label: str, options: RetrievalOptions) -> dict[str, Any]:
-        rows = [self.run_case(c, options) for c in self.env.dataset.rag_cases]
+        rows = []
+        for i, c in enumerate(self.env.dataset.rag_cases):
+            if i and self.pause:
+                time.sleep(self.pause)
+            rows.append(self.run_case(c, options))
         return {"label": label, "options": options.model_dump(exclude_none=True), "cases": rows, "summary": summarize(rows)}
 
 

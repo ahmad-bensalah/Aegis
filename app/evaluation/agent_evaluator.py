@@ -8,6 +8,7 @@ Aegis' (argument match, invalid calls, failures, workflow success).
 
 from __future__ import annotations
 
+import time
 from typing import Any
 
 from app.core.exceptions import AegisError
@@ -17,13 +18,16 @@ from app.llmops.latency import percentile
 
 
 class AgentEvaluator:
-    def __init__(self, env: EvalEnvironment):
+    def __init__(self, env: EvalEnvironment, pause: float = 0.0):
         self.env = env
+        self.pause = pause
 
     def run(self) -> dict[str, Any]:
         scores: list[TraceScore] = []
         rows: list[dict[str, Any]] = []
-        for case in self.env.dataset.agent_cases:
+        for i, case in enumerate(self.env.dataset.agent_cases):
+            if i and self.pause:
+                time.sleep(self.pause)
             principal = self.env.principals[case.user]
             try:
                 run = self.env.container.orchestrator.start(principal, case.task)

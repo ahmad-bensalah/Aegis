@@ -24,6 +24,39 @@ from app.llmops.tracing import span
 log = get_logger("aegis.llm")
 
 
+_CONSTRAINT_KEYS = {
+    "title", "default", "maxLength", "minLength", "maxItems", "minItems", "minimum", "maximum",
+    "exclusiveMinimum", "exclusiveMaximum", "pattern", "format",
+}
+
+
+def simplify_schema(schema: dict[str, Any]) -> dict[str, Any]:
+    """Inline $refs and drop constraint keywords before sending a schema to the server.
+
+    Constrained-decoding engines (Ollama in particular) can crash on $ref/$defs or on length
+    and range constraints. The full schema is still enforced: every response is validated
+    with the Pydantic model after it comes back (see ``structured_call``).
+    """
+    defs = schema.get("$defs", {})
+
+    def walk(node: Any, *, names: bool = False) -> Any:
+        if isinstance(node, dict):
+            if names:  # keys of "properties" are field names, not keywords: keep them all
+                return {k: walk(v) for k, v in node.items()}
+            if "$ref" in node:
+                return walk(defs.get(node["$ref"].split("/")[-1], {}))
+            return {
+                k: walk(v, names=k == "properties")
+                for k, v in node.items()
+                if k not in _CONSTRAINT_KEYS and k != "$defs"
+            }
+        if isinstance(node, list):
+            return [walk(v) for v in node]
+        return node
+
+    return walk(schema)  # type: ignore[no-any-return]
+
+
 def _usage(raw: Any) -> Usage:
     if raw is None:
         return Usage()
@@ -47,12 +80,14 @@ class OpenAIChatProvider:
         *,
         temperature: float = 0.0,
         max_tokens: int = 800,
+        reasoning_effort: str | None = None,
     ):
         self.client = client
         self.model = model
         self.provider = provider
         self.temperature = temperature
         self.max_tokens = max_tokens
+        self.reasoning_effort = reasoning_effort
 
     def chat(
         self,
@@ -71,13 +106,15 @@ class OpenAIChatProvider:
             "temperature": self.temperature if temperature is None else temperature,
             "max_tokens": max_tokens or self.max_tokens,
         }
+        if self.reasoning_effort:
+            kwargs["reasoning_effort"] = self.reasoning_effort
         if tools:
             kwargs["tools"] = tools
             kwargs["tool_choice"] = "auto"
         if json_schema is not None:
             kwargs["response_format"] = {
                 "type": "json_schema",
-                "json_schema": {"name": schema_name, "schema": json_schema, "strict": False},
+                "json_schema": {"name": schema_name, "schema": simplify_schema(json_schema), "strict": False},
             }
 
         start = time.perf_counter()
@@ -115,8 +152,9 @@ class OpenAIChatProvider:
     def _create(self, kwargs: dict[str, Any], json_schema: dict[str, Any] | None) -> Any:
         try:
             return self.client.chat.completions.create(**kwargs)
-        except openai.BadRequestError:
-            # Some OpenAI-compatible servers accept only {"type": "json_object"}.
+        except (openai.BadRequestError, openai.InternalServerError):
+            # Some OpenAI-compatible servers accept only {"type": "json_object"}, and some
+            # (Ollama's grammar engine) fail with a 500 on schemas they cannot compile.
             if json_schema is None:
                 raise
             kwargs = {**kwargs, "response_format": {"type": "json_object"}}

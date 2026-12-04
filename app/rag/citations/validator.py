@@ -19,7 +19,7 @@ from __future__ import annotations
 
 import re
 
-from pydantic import BaseModel, Field
+from pydantic import AliasChoices, BaseModel, Field
 
 from app.rag.models import Citation, ScoredChunk
 
@@ -32,8 +32,13 @@ def normalize_quote(value: str) -> str:
 
 
 class DraftCitation(BaseModel):
-    marker: int = Field(ge=1)
+    # The number of the source the quote comes from ("marker" accepted for older prompts).
+    source: int = Field(ge=1, validation_alias=AliasChoices("source", "marker"))
     quote: str
+
+    @property
+    def marker(self) -> int:
+        return self.source
 
 
 class CitationCheck(BaseModel):
@@ -49,25 +54,43 @@ def markers_in(text: str) -> set[int]:
     return {int(m) for m in _MARKER.findall(text)}
 
 
+def _locate(quote: str, sources: list[ScoredChunk], preferred: int) -> int | None:
+    """Return the 1-based source whose text contains the normalised quote, preferring ``preferred``."""
+    texts = [normalize_quote(s.chunk.text) for s in sources]
+    if 1 <= preferred <= len(texts) and quote in texts[preferred - 1]:
+        return preferred
+    for i, text in enumerate(texts, start=1):
+        if quote in text:
+            return i
+    return None
+
+
 def check_citations(answer_text: str, drafts: list[DraftCitation], sources: list[ScoredChunk]) -> CitationCheck:
+    """Verify every quote verbatim against the sources.
+
+    A quote that names the wrong source number but appears verbatim in another source is
+    attributed to the source that really contains it (models often number citations 1, 2, 3
+    instead of using source numbers). The quote is still checked word for word; nothing is
+    accepted that is not in the provided text.
+    """
     check = CitationCheck()
     seen: set[int] = set()
     for d in drafts:
-        if not 1 <= d.marker <= len(sources):
-            check.problems.append(f"[{d.marker}] does not match any provided source")
-            continue
-        chunk = sources[d.marker - 1].chunk
         quote = normalize_quote(d.quote)
         if len(quote) < MIN_QUOTE_CHARS:
-            check.problems.append(f"[{d.marker}] quote is shorter than {MIN_QUOTE_CHARS} characters")
+            check.problems.append(f"[{d.source}] quote is shorter than {MIN_QUOTE_CHARS} characters")
             continue
-        if quote not in normalize_quote(chunk.text):
-            check.problems.append(f"[{d.marker}] quote is not verbatim text from source {d.marker}")
+        idx = _locate(quote, sources, d.source)
+        if idx is None:
+            check.problems.append(f"[{d.source}] quote is not verbatim text from any source")
             continue
-        seen.add(d.marker)
+        seen.add(idx)
+        chunk = sources[idx - 1].chunk
+        if any(c.marker == idx and normalize_quote(c.quote) == quote for c in check.valid):
+            continue
         check.valid.append(
             Citation(
-                marker=d.marker,
+                marker=idx,
                 chunk_id=chunk.chunk_id,
                 document_id=chunk.document_id,
                 document_name=chunk.document_name,
@@ -75,9 +98,19 @@ def check_citations(answer_text: str, drafts: list[DraftCitation], sources: list
                 quote=d.quote.strip()[:400],
             )
         )
-    for m in sorted(markers_in(answer_text) - seen):
+    used = markers_in(answer_text)
+    for m in sorted(used - seen):
         if 1 <= m <= len(sources):
-            check.problems.append(f"[{m}] is used in the answer but has no verified quote")
+            # The text points at a source that has no verified quote.
+            if not drafts or m not in {d.source for d in drafts}:
+                check.problems.append(f"[{m}] is used in the answer but has no verified quote")
         else:
             check.problems.append(f"[{m}] is used in the answer but no such source exists")
     return check
+
+
+def with_markers(answer_text: str, check: CitationCheck) -> str:
+    """If the model gave verified citations but no [n] markers in the text, add them at the end."""
+    if markers_in(answer_text) or not check.valid:
+        return answer_text
+    return answer_text.rstrip() + " " + "".join(f"[{m}]" for m in sorted({c.marker for c in check.valid}))

@@ -24,7 +24,7 @@ from pydantic import BaseModel, Field
 
 from app.llm.base import ChatMessage, LLMProvider, structured_call
 from app.llmops.cost_tracking import Usage
-from app.rag.citations.validator import DraftCitation, check_citations
+from app.rag.citations.validator import DraftCitation, check_citations, with_markers
 from app.rag.generation.prompts import LEAK_MARKERS, REFUSAL_TEXT, SYSTEM_PROMPT, user_prompt
 from app.rag.models import Citation, RAGAnswer, ScoredChunk
 from app.rag.retrieval.text import tokenize
@@ -122,7 +122,7 @@ class GroundedGenerator:
             result.security_findings = check.problems[:10]
             return result
 
-        guarded = self.guard.check(draft.answer)
+        guarded = self.guard.check(with_markers(draft.answer, check))
         return RAGAnswer(
             answer=guarded.text,
             answered=True,

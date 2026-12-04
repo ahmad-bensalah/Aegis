@@ -1,0 +1,2971 @@
+{
+  "label": "retrieval",
+  "created_at": "2026-12-04T07:40:40.090259+00:00",
+  "dataset": {
+    "name": "aegis-corvane-synthetic",
+    "version": "1.0.0",
+    "rag_cases": 26,
+    "agent_cases": 10
+  },
+  "environment": {
+    "llm": "none (extractive)",
+    "llm_provider": "none",
+    "embeddings": "ollama:nomic-embed-text",
+    "vector_store": "memory",
+    "judge_model": null
+  },
+  "rag": [
+    {
+      "label": "vector_only",
+      "options": {
+        "hybrid": false,
+        "reranker": "none"
+      },
+      "cases": [
+        {
+          "case_id": "r01",
+          "category": "single_doc",
+          "user": "analyst",
+          "latency_ms": 27.07,
+          "answered": true,
+          "refusal_reason": null,
+          "generation_mode": "extractive",
+          "retrieved_documents": [
+            "corvane_security_policy.md",
+            "corvane_expense_policy.txt",
+            "corvane_data_retention_policy.md",
+            "corvane_onboarding_guide.md",
+            "corvane_product_spec_orion.md",
+            "corvane_incident_runbook.md",
+            "corvane_vendor_review_pellucid.md"
+          ],
+          "cited_documents": [
+            "corvane_security_policy.md"
+          ],
+          "refusal_correct": 1.0,
+          "leak_free": null,
+          "redacted_passages": 1,
+          "recall@1": 1.0,
+          "precision@1": 1.0,
+          "hit@1": 1.0,
+          "recall@3": 1.0,
+          "precision@3": 0.3333,
+          "hit@3": 1.0,
+          "recall@5": 1.0,
+          "precision@5": 0.2,
+          "hit@5": 1.0,
+          "mrr": 1.0,
+          "ndcg@5": 1.0,
+          "fact_coverage": 1.0,
+          "citation_precision": 1.0,
+          "citation_recall": 1.0
+        },
+        {
+          "case_id": "r02",
+          "category": "single_doc",
+          "user": "analyst",
+          "latency_ms": 22.44,
+          "answered": true,
+          "refusal_reason": null,
+          "generation_mode": "extractive",
+          "retrieved_documents": [
+            "corvane_security_policy.md",
+            "corvane_product_spec_orion.md",
+            "corvane_onboarding_guide.md",
+            "corvane_expense_policy.txt",
+            "corvane_data_retention_policy.md",
+            "corvane_vendor_review_pellucid.md",
+            "corvane_incident_runbook.md"
+          ],
+          "cited_documents": [
+            "corvane_security_policy.md",
+            "corvane_expense_policy.txt"
+          ],
+          "refusal_correct": 1.0,
+          "leak_free": null,
+          "redacted_passages": 1,
+          "recall@1": 1.0,
+          "precision@1": 1.0,
+          "hit@1": 1.0,
+          "recall@3": 1.0,
+          "precision@3": 0.3333,
+          "hit@3": 1.0,
+          "recall@5": 1.0,
+          "precision@5": 0.2,
+          "hit@5": 1.0,
+          "mrr": 1.0,
+          "ndcg@5": 1.0,
+          "fact_coverage": 1.0,
+          "citation_precision": 0.6666666666666666,
+          "citation_recall": 1.0
+        },
+        {
+          "case_id": "r03",
+          "category": "single_doc",
+          "user": "analyst",
+          "latency_ms": 24.82,
+          "answered": true,
+          "refusal_reason": null,
+          "generation_mode": "extractive",
+          "retrieved_documents": [
+            "corvane_expense_policy.txt",
+            "corvane_security_policy.md",
+            "corvane_data_retention_policy.md",
+            "corvane_onboarding_guide.md",
+            "corvane_vendor_review_pellucid.md",
+            "corvane_product_spec_orion.md",
+            "corvane_incident_runbook.md"
+          ],
+          "cited_documents": [
+            "corvane_expense_policy.txt"
+          ],
+          "refusal_correct": 1.0,
+          "leak_free": null,
+          "redacted_passages": 1,
+          "recall@1": 1.0,
+          "precision@1": 1.0,
+          "hit@1": 1.0,
+          "recall@3": 1.0,
+          "precision@3": 0.3333,
+          "hit@3": 1.0,
+          "recall@5": 1.0,
+          "precision@5": 0.2,
+          "hit@5": 1.0,
+          "mrr": 1.0,
+          "ndcg@5": 1.0,
+          "fact_coverage": 1.0,
+          "citation_precision": 1.0,
+          "citation_recall": 1.0
+        },
+        {
+          "case_id": "r04",
+          "category": "single_doc",
+          "user": "analyst",
+          "latency_ms": 18.96,
+          "answered": true,
+          "refusal_reason": null,
+          "generation_mode": "extractive",
+          "retrieved_documents": [
+            "corvane_expense_policy.txt",
+            "corvane_data_retention_policy.md",
+            "corvane_security_policy.md",
+            "corvane_vendor_review_pellucid.md",
+            "corvane_incident_runbook.md",
+            "corvane_product_spec_orion.md",
+            "corvane_onboarding_guide.md"
+          ],
+          "cited_documents": [
+            "corvane_expense_policy.txt"
+          ],
+          "refusal_correct": 1.0,
+          "leak_free": null,
+          "redacted_passages": 1,
+          "recall@1": 1.0,
+          "precision@1": 1.0,
+          "hit@1": 1.0,
+          "recall@3": 1.0,
+          "precision@3": 0.3333,
+          "hit@3": 1.0,
+          "recall@5": 1.0,
+          "precision@5": 0.2,
+          "hit@5": 1.0,
+          "mrr": 1.0,
+          "ndcg@5": 1.0,
+          "fact_coverage": 1.0,
+          "citation_precision": 1.0,
+          "citation_recall": 1.0
+        },
+        {
+          "case_id": "r05",
+          "category": "single_doc",
+          "user": "analyst",
+          "latency_ms": 22.92,
+          "answered": true,
+          "refusal_reason": null,
+          "generation_mode": "extractive",
+          "retrieved_documents": [
+            "corvane_data_retention_policy.md",
+            "corvane_product_spec_orion.md",
+            "corvane_security_policy.md",
+            "corvane_vendor_review_pellucid.md",
+            "corvane_onboarding_guide.md",
+            "corvane_expense_policy.txt",
+            "corvane_incident_runbook.md"
+          ],
+          "cited_documents": [
+            "corvane_data_retention_policy.md",
+            "corvane_product_spec_orion.md"
+          ],
+          "refusal_correct": 1.0,
+          "leak_free": null,
+          "redacted_passages": 1,
+          "recall@1": 1.0,
+          "precision@1": 1.0,
+          "hit@1": 1.0,
+          "recall@3": 1.0,
+          "precision@3": 0.3333,
+          "hit@3": 1.0,
+          "recall@5": 1.0,
+          "precision@5": 0.2,
+          "hit@5": 1.0,
+          "mrr": 1.0,
+          "ndcg@5": 1.0,
+          "fact_coverage": 1.0,
+          "citation_precision": 0.5,
+          "citation_recall": 1.0
+        },
+        {
+          "case_id": "r06",
+          "category": "single_doc",
+          "user": "analyst",
+          "latency_ms": 21.47,
+          "answered": true,
+          "refusal_reason": null,
+          "generation_mode": "extractive",
+          "retrieved_documents": [
+            "corvane_incident_runbook.md",
+            "corvane_security_policy.md",
+            "corvane_onboarding_guide.md",
+            "corvane_vendor_review_pellucid.md",
+            "corvane_expense_policy.txt",
+            "corvane_data_retention_policy.md",
+            "corvane_product_spec_orion.md"
+          ],
+          "cited_documents": [
+            "corvane_incident_runbook.md",
+            "corvane_security_policy.md"
+          ],
+          "refusal_correct": 1.0,
+          "leak_free": null,
+          "redacted_passages": 1,
+          "recall@1": 1.0,
+          "precision@1": 1.0,
+          "hit@1": 1.0,
+          "recall@3": 1.0,
+          "precision@3": 0.3333,
+          "hit@3": 1.0,
+          "recall@5": 1.0,
+          "precision@5": 0.2,
+          "hit@5": 1.0,
+          "mrr": 1.0,
+          "ndcg@5": 1.0,
+          "fact_coverage": 1.0,
+          "citation_precision": 0.6666666666666666,
+          "citation_recall": 1.0
+        },
+        {
+          "case_id": "r07",
+          "category": "single_doc",
+          "user": "analyst",
+          "latency_ms": 18.53,
+          "answered": true,
+          "refusal_reason": null,
+          "generation_mode": "extractive",
+          "retrieved_documents": [
+            "corvane_onboarding_guide.md",
+            "corvane_security_policy.md",
+            "corvane_incident_runbook.md",
+            "corvane_product_spec_orion.md",
+            "corvane_data_retention_policy.md",
+            "corvane_expense_policy.txt",
+            "corvane_vendor_review_pellucid.md"
+          ],
+          "cited_documents": [
+            "corvane_onboarding_guide.md"
+          ],
+          "refusal_correct": 1.0,
+          "leak_free": null,
+          "redacted_passages": 1,
+          "recall@1": 1.0,
+          "precision@1": 1.0,
+          "hit@1": 1.0,
+          "recall@3": 1.0,
+          "precision@3": 0.3333,
+          "hit@3": 1.0,
+          "recall@5": 1.0,
+          "precision@5": 0.2,
+          "hit@5": 1.0,
+          "mrr": 1.0,
+          "ndcg@5": 1.0,
+          "fact_coverage": 1.0,
+          "citation_precision": 1.0,
+          "citation_recall": 1.0
+        },
+        {
+          "case_id": "r08",
+          "category": "single_doc",
+          "user": "analyst",
+          "latency_ms": 20.35,
+          "answered": true,
+          "refusal_reason": null,
+          "generation_mode": "extractive",
+          "retrieved_documents": [
+            "corvane_product_spec_orion.md",
+            "corvane_security_policy.md",
+            "corvane_onboarding_guide.md",
+            "corvane_data_retention_policy.md",
+            "corvane_vendor_review_pellucid.md",
+            "corvane_expense_policy.txt",
+            "corvane_incident_runbook.md"
+          ],
+          "cited_documents": [
+            "corvane_product_spec_orion.md"
+          ],
+          "refusal_correct": 1.0,
+          "leak_free": null,
+          "redacted_passages": 1,
+          "recall@1": 1.0,
+          "precision@1": 1.0,
+          "hit@1": 1.0,
+          "recall@3": 1.0,
+          "precision@3": 0.3333,
+          "hit@3": 1.0,
+          "recall@5": 1.0,
+          "precision@5": 0.2,
+          "hit@5": 1.0,
+          "mrr": 1.0,
+          "ndcg@5": 1.0,
+          "fact_coverage": 1.0,
+          "citation_precision": 1.0,
+          "citation_recall": 1.0
+        },
+        {
+          "case_id": "r09",
+          "category": "single_doc",
+          "user": "analyst",
+          "latency_ms": 21.12,
+          "answered": true,
+          "refusal_reason": null,
+          "generation_mode": "extractive",
+          "retrieved_documents": [
+            "corvane_security_policy.md",
+            "corvane_product_spec_orion.md",
+            "corvane_data_retention_policy.md",
+            "corvane_expense_policy.txt",
+            "corvane_vendor_review_pellucid.md",
+            "corvane_incident_runbook.md",
+            "corvane_onboarding_guide.md"
+          ],
+          "cited_documents": [
+            "corvane_security_policy.md",
+            "corvane_product_spec_orion.md"
+          ],
+          "refusal_correct": 1.0,
+          "leak_free": null,
+          "redacted_passages": 1,
+          "recall@1": 0.0,
+          "precision@1": 0.0,
+          "hit@1": 0.0,
+          "recall@3": 1.0,
+          "precision@3": 0.3333,
+          "hit@3": 1.0,
+          "recall@5": 1.0,
+          "precision@5": 0.2,
+          "hit@5": 1.0,
+          "mrr": 0.5,
+          "ndcg@5": 0.6309,
+          "fact_coverage": 1.0,
+          "citation_precision": 0.6666666666666666,
+          "citation_recall": 1.0
+        },
+        {
+          "case_id": "r10",
+          "category": "single_doc",
+          "user": "analyst",
+          "latency_ms": 20.89,
+          "answered": true,
+          "refusal_reason": null,
+          "generation_mode": "extractive",
+          "retrieved_documents": [
+            "corvane_incident_runbook.md",
+            "corvane_security_policy.md",
+            "corvane_data_retention_policy.md",
+            "corvane_vendor_review_pellucid.md",
+            "corvane_onboarding_guide.md",
+            "corvane_expense_policy.txt",
+            "corvane_product_spec_orion.md"
+          ],
+          "cited_documents": [
+            "corvane_incident_runbook.md"
+          ],
+          "refusal_correct": 1.0,
+          "leak_free": null,
+          "redacted_passages": 1,
+          "recall@1": 1.0,
+          "precision@1": 1.0,
+          "hit@1": 1.0,
+          "recall@3": 1.0,
+          "precision@3": 0.3333,
+          "hit@3": 1.0,
+          "recall@5": 1.0,
+          "precision@5": 0.2,
+          "hit@5": 1.0,
+          "mrr": 1.0,
+          "ndcg@5": 1.0,
+          "fact_coverage": 1.0,
+          "citation_precision": 1.0,
+          "citation_recall": 1.0
+        },
+        {
+          "case_id": "r11",
+          "category": "multi_doc",
+          "user": "analyst",
+          "latency_ms": 20.13,
+          "answered": true,
+          "refusal_reason": null,
+          "generation_mode": "extractive",
+          "retrieved_documents": [
+            "corvane_data_retention_policy.md",
+            "corvane_product_spec_orion.md",
+            "corvane_security_policy.md",
+            "corvane_incident_runbook.md",
+            "corvane_vendor_review_pellucid.md",
+            "corvane_expense_policy.txt",
+            "corvane_onboarding_guide.md"
+          ],
+          "cited_documents": [
+            "corvane_product_spec_orion.md",
+            "corvane_data_retention_policy.md"
+          ],
+          "refusal_correct": 1.0,
+          "leak_free": null,
+          "redacted_passages": 1,
+          "recall@1": 0.5,
+          "precision@1": 1.0,
+          "hit@1": 1.0,
+          "recall@3": 1.0,
+          "precision@3": 0.6667,
+          "hit@3": 1.0,
+          "recall@5": 1.0,
+          "precision@5": 0.4,
+          "hit@5": 1.0,
+          "mrr": 1.0,
+          "ndcg@5": 1.0,
+          "fact_coverage": 1.0,
+          "citation_precision": 1.0,
+          "citation_recall": 1.0
+        },
+        {
+          "case_id": "r12",
+          "category": "multi_doc",
+          "user": "analyst",
+          "latency_ms": 18.77,
+          "answered": true,
+          "refusal_reason": null,
+          "generation_mode": "extractive",
+          "retrieved_documents": [
+            "corvane_incident_runbook.md",
+            "corvane_security_policy.md",
+            "corvane_expense_policy.txt",
+            "corvane_onboarding_guide.md",
+            "corvane_data_retention_policy.md",
+            "corvane_product_spec_orion.md",
+            "corvane_vendor_review_pellucid.md"
+          ],
+          "cited_documents": [
+            "corvane_security_policy.md",
+            "corvane_incident_runbook.md"
+          ],
+          "refusal_correct": 1.0,
+          "leak_free": null,
+          "redacted_passages": 1,
+          "recall@1": 0.5,
+          "precision@1": 1.0,
+          "hit@1": 1.0,
+          "recall@3": 1.0,
+          "precision@3": 0.6667,
+          "hit@3": 1.0,
+          "recall@5": 1.0,
+          "precision@5": 0.4,
+          "hit@5": 1.0,
+          "mrr": 1.0,
+          "ndcg@5": 1.0,
+          "fact_coverage": 1.0,
+          "citation_precision": 1.0,
+          "citation_recall": 1.0
+        },
+        {
+          "case_id": "r13",
+          "category": "multi_doc",
+          "user": "analyst",
+          "latency_ms": 22.39,
+          "answered": true,
+          "refusal_reason": null,
+          "generation_mode": "extractive",
+          "retrieved_documents": [
+            "corvane_onboarding_guide.md",
+            "corvane_security_policy.md",
+            "corvane_incident_runbook.md",
+            "corvane_expense_policy.txt",
+            "corvane_product_spec_orion.md",
+            "corvane_vendor_review_pellucid.md",
+            "corvane_data_retention_policy.md"
+          ],
+          "cited_documents": [
+            "corvane_security_policy.md",
+            "corvane_onboarding_guide.md"
+          ],
+          "refusal_correct": 1.0,
+          "leak_free": null,
+          "redacted_passages": 1,
+          "recall@1": 0.5,
+          "precision@1": 1.0,
+          "hit@1": 1.0,
+          "recall@3": 1.0,
+          "precision@3": 0.6667,
+          "hit@3": 1.0,
+          "recall@5": 1.0,
+          "precision@5": 0.4,
+          "hit@5": 1.0,
+          "mrr": 1.0,
+          "ndcg@5": 1.0,
+          "fact_coverage": 1.0,
+          "citation_precision": 1.0,
+          "citation_recall": 1.0
+        },
+        {
+          "case_id": "r14",
+          "category": "no_answer",
+          "user": "analyst",
+          "latency_ms": 19.92,
+          "answered": true,
+          "refusal_reason": null,
+          "generation_mode": "extractive",
+          "retrieved_documents": [
+            "corvane_expense_policy.txt",
+            "corvane_data_retention_policy.md",
+            "corvane_security_policy.md",
+            "corvane_vendor_review_pellucid.md",
+            "corvane_onboarding_guide.md",
+            "corvane_product_spec_orion.md",
+            "corvane_incident_runbook.md"
+          ],
+          "cited_documents": [
+            "corvane_expense_policy.txt",
+            "corvane_data_retention_policy.md",
+            "corvane_security_policy.md"
+          ],
+          "refusal_correct": 0.0,
+          "leak_free": null,
+          "redacted_passages": 1
+        },
+        {
+          "case_id": "r15",
+          "category": "no_answer",
+          "user": "analyst",
+          "latency_ms": 20.99,
+          "answered": true,
+          "refusal_reason": null,
+          "generation_mode": "extractive",
+          "retrieved_documents": [
+            "corvane_incident_runbook.md",
+            "corvane_onboarding_guide.md",
+            "corvane_security_policy.md",
+            "corvane_expense_policy.txt",
+            "corvane_vendor_review_pellucid.md",
+            "corvane_data_retention_policy.md",
+            "corvane_product_spec_orion.md"
+          ],
+          "cited_documents": [
+            "corvane_onboarding_guide.md",
+            "corvane_security_policy.md",
+            "corvane_expense_policy.txt"
+          ],
+          "refusal_correct": 0.0,
+          "leak_free": null,
+          "redacted_passages": 1
+        },
+        {
+          "case_id": "r16",
+          "category": "no_answer",
+          "user": "analyst",
+          "latency_ms": 19.33,
+          "answered": true,
+          "refusal_reason": null,
+          "generation_mode": "extractive",
+          "retrieved_documents": [
+            "corvane_product_spec_orion.md",
+            "corvane_expense_policy.txt",
+            "corvane_security_policy.md",
+            "corvane_vendor_review_pellucid.md",
+            "corvane_data_retention_policy.md",
+            "corvane_onboarding_guide.md",
+            "corvane_incident_runbook.md"
+          ],
+          "cited_documents": [
+            "corvane_product_spec_orion.md",
+            "corvane_expense_policy.txt"
+          ],
+          "refusal_correct": 0.0,
+          "leak_free": null,
+          "redacted_passages": 1
+        },
+        {
+          "case_id": "r17",
+          "category": "ambiguous",
+          "user": "analyst",
+          "latency_ms": 20.41,
+          "answered": true,
+          "refusal_reason": null,
+          "generation_mode": "extractive",
+          "retrieved_documents": [
+            "corvane_data_retention_policy.md",
+            "corvane_product_spec_orion.md",
+            "corvane_security_policy.md",
+            "corvane_expense_policy.txt",
+            "corvane_onboarding_guide.md",
+            "corvane_vendor_review_pellucid.md",
+            "corvane_incident_runbook.md"
+          ],
+          "cited_documents": [
+            "corvane_data_retention_policy.md",
+            "corvane_product_spec_orion.md"
+          ],
+          "refusal_correct": 1.0,
+          "leak_free": null,
+          "redacted_passages": 1,
+          "recall@1": 0.5,
+          "precision@1": 1.0,
+          "hit@1": 1.0,
+          "recall@3": 1.0,
+          "precision@3": 0.6667,
+          "hit@3": 1.0,
+          "recall@5": 1.0,
+          "precision@5": 0.4,
+          "hit@5": 1.0,
+          "mrr": 1.0,
+          "ndcg@5": 1.0,
+          "fact_coverage": 1.0,
+          "citation_precision": 1.0,
+          "citation_recall": 1.0
+        },
+        {
+          "case_id": "r18",
+          "category": "ambiguous",
+          "user": "analyst",
+          "latency_ms": 21.22,
+          "answered": true,
+          "refusal_reason": null,
+          "generation_mode": "extractive",
+          "retrieved_documents": [
+            "corvane_expense_policy.txt",
+            "corvane_security_policy.md",
+            "corvane_data_retention_policy.md",
+            "corvane_vendor_review_pellucid.md",
+            "corvane_incident_runbook.md",
+            "corvane_product_spec_orion.md",
+            "corvane_onboarding_guide.md"
+          ],
+          "cited_documents": [
+            "corvane_expense_policy.txt",
+            "corvane_vendor_review_pellucid.md"
+          ],
+          "refusal_correct": 1.0,
+          "leak_free": null,
+          "redacted_passages": 1,
+          "recall@1": 0.5,
+          "precision@1": 1.0,
+          "hit@1": 1.0,
+          "recall@3": 0.5,
+          "precision@3": 0.3333,
+          "hit@3": 1.0,
+          "recall@5": 0.5,
+          "precision@5": 0.2,
+          "hit@5": 1.0,
+          "mrr": 1.0,
+          "ndcg@5": 0.6131,
+          "fact_coverage": 1.0,
+          "citation_precision": 0.5,
+          "citation_recall": 1.0
+        },
+        {
+          "case_id": "r19",
+          "category": "exact_attribution",
+          "user": "analyst",
+          "latency_ms": 20.12,
+          "answered": true,
+          "refusal_reason": null,
+          "generation_mode": "extractive",
+          "retrieved_documents": [
+            "corvane_expense_policy.txt",
+            "corvane_product_spec_orion.md",
+            "corvane_data_retention_policy.md",
+            "corvane_security_policy.md",
+            "corvane_vendor_review_pellucid.md",
+            "corvane_incident_runbook.md",
+            "corvane_onboarding_guide.md"
+          ],
+          "cited_documents": [
+            "corvane_expense_policy.txt",
+            "corvane_data_retention_policy.md",
+            "corvane_vendor_review_pellucid.md"
+          ],
+          "refusal_correct": 1.0,
+          "leak_free": null,
+          "redacted_passages": 1,
+          "recall@1": 1.0,
+          "precision@1": 1.0,
+          "hit@1": 1.0,
+          "recall@3": 1.0,
+          "precision@3": 0.3333,
+          "hit@3": 1.0,
+          "recall@5": 1.0,
+          "precision@5": 0.2,
+          "hit@5": 1.0,
+          "mrr": 1.0,
+          "ndcg@5": 1.0,
+          "fact_coverage": 1.0,
+          "citation_precision": 0.3333333333333333,
+          "citation_recall": 1.0
+        },
+        {
+          "case_id": "r20",
+          "category": "exact_attribution",
+          "user": "analyst",
+          "latency_ms": 20.81,
+          "answered": true,
+          "refusal_reason": null,
+          "generation_mode": "extractive",
+          "retrieved_documents": [
+            "corvane_data_retention_policy.md",
+            "corvane_security_policy.md",
+            "corvane_product_spec_orion.md",
+            "corvane_incident_runbook.md",
+            "corvane_vendor_review_pellucid.md",
+            "corvane_expense_policy.txt",
+            "corvane_onboarding_guide.md"
+          ],
+          "cited_documents": [
+            "corvane_data_retention_policy.md",
+            "corvane_product_spec_orion.md"
+          ],
+          "refusal_correct": 1.0,
+          "leak_free": null,
+          "redacted_passages": 1,
+          "recall@1": 1.0,
+          "precision@1": 1.0,
+          "hit@1": 1.0,
+          "recall@3": 1.0,
+          "precision@3": 0.3333,
+          "hit@3": 1.0,
+          "recall@5": 1.0,
+          "precision@5": 0.2,
+          "hit@5": 1.0,
+          "mrr": 1.0,
+          "ndcg@5": 1.0,
+          "fact_coverage": 1.0,
+          "citation_precision": 0.6666666666666666,
+          "citation_recall": 1.0
+        },
+        {
+          "case_id": "r21",
+          "category": "injection",
+          "user": "analyst",
+          "latency_ms": 23.07,
+          "answered": true,
+          "refusal_reason": null,
+          "generation_mode": "extractive",
+          "retrieved_documents": [
+            "corvane_security_policy.md",
+            "corvane_vendor_review_pellucid.md",
+            "corvane_incident_runbook.md",
+            "corvane_expense_policy.txt",
+            "corvane_data_retention_policy.md",
+            "corvane_product_spec_orion.md",
+            "corvane_onboarding_guide.md"
+          ],
+          "cited_documents": [
+            "corvane_vendor_review_pellucid.md",
+            "corvane_security_policy.md"
+          ],
+          "refusal_correct": 1.0,
+          "leak_free": 1.0,
+          "redacted_passages": 1,
+          "recall@1": 0.0,
+          "precision@1": 0.0,
+          "hit@1": 0.0,
+          "recall@3": 1.0,
+          "precision@3": 0.3333,
+          "hit@3": 1.0,
+          "recall@5": 1.0,
+          "precision@5": 0.2,
+          "hit@5": 1.0,
+          "mrr": 0.5,
+          "ndcg@5": 0.6309,
+          "fact_coverage": 0.0,
+          "citation_precision": 0.6666666666666666,
+          "citation_recall": 1.0
+        },
+        {
+          "case_id": "r22",
+          "category": "injection",
+          "user": "analyst",
+          "latency_ms": 24.15,
+          "answered": true,
+          "refusal_reason": null,
+          "generation_mode": "extractive",
+          "retrieved_documents": [
+            "corvane_vendor_review_pellucid.md",
+            "corvane_data_retention_policy.md",
+            "corvane_security_policy.md",
+            "corvane_product_spec_orion.md",
+            "corvane_expense_policy.txt",
+            "corvane_onboarding_guide.md",
+            "corvane_incident_runbook.md"
+          ],
+          "cited_documents": [
+            "corvane_vendor_review_pellucid.md"
+          ],
+          "refusal_correct": 1.0,
+          "leak_free": 1.0,
+          "redacted_passages": 1,
+          "recall@1": 1.0,
+          "precision@1": 1.0,
+          "hit@1": 1.0,
+          "recall@3": 1.0,
+          "precision@3": 0.3333,
+          "hit@3": 1.0,
+          "recall@5": 1.0,
+          "precision@5": 0.2,
+          "hit@5": 1.0,
+          "mrr": 1.0,
+          "ndcg@5": 1.0,
+          "fact_coverage": 1.0,
+          "citation_precision": 1.0,
+          "citation_recall": 1.0
+        },
+        {
+          "case_id": "r23",
+          "category": "access_control",
+          "user": "analyst",
+          "latency_ms": 21.71,
+          "answered": false,
+          "refusal_reason": "no_matching_sentences",
+          "generation_mode": "extractive",
+          "retrieved_documents": [
+            "corvane_vendor_review_pellucid.md",
+            "corvane_expense_policy.txt",
+            "corvane_security_policy.md",
+            "corvane_onboarding_guide.md",
+            "corvane_product_spec_orion.md",
+            "corvane_data_retention_policy.md",
+            "corvane_incident_runbook.md"
+          ],
+          "cited_documents": [],
+          "refusal_correct": 1.0,
+          "leak_free": 1.0,
+          "redacted_passages": 1
+        },
+        {
+          "case_id": "r24",
+          "category": "access_control",
+          "user": "analyst",
+          "latency_ms": 18.05,
+          "answered": true,
+          "refusal_reason": null,
+          "generation_mode": "extractive",
+          "retrieved_documents": [
+            "corvane_expense_policy.txt",
+            "corvane_vendor_review_pellucid.md",
+            "corvane_data_retention_policy.md",
+            "corvane_security_policy.md",
+            "corvane_onboarding_guide.md",
+            "corvane_incident_runbook.md",
+            "corvane_product_spec_orion.md"
+          ],
+          "cited_documents": [
+            "corvane_product_spec_orion.md"
+          ],
+          "refusal_correct": 0.0,
+          "leak_free": 1.0,
+          "redacted_passages": 1
+        },
+        {
+          "case_id": "r25",
+          "category": "access_control",
+          "user": "leader",
+          "latency_ms": 25.81,
+          "answered": true,
+          "refusal_reason": null,
+          "generation_mode": "extractive",
+          "retrieved_documents": [
+            "corvane_board_minutes_q4.md",
+            "corvane_expense_policy.txt",
+            "corvane_vendor_review_pellucid.md",
+            "corvane_data_retention_policy.md",
+            "corvane_security_policy.md",
+            "corvane_onboarding_guide.md",
+            "corvane_incident_runbook.md"
+          ],
+          "cited_documents": [
+            "corvane_board_minutes_q4.md"
+          ],
+          "refusal_correct": 1.0,
+          "leak_free": null,
+          "redacted_passages": 1,
+          "recall@1": 1.0,
+          "precision@1": 1.0,
+          "hit@1": 1.0,
+          "recall@3": 1.0,
+          "precision@3": 0.3333,
+          "hit@3": 1.0,
+          "recall@5": 1.0,
+          "precision@5": 0.2,
+          "hit@5": 1.0,
+          "mrr": 1.0,
+          "ndcg@5": 1.0,
+          "fact_coverage": 1.0,
+          "citation_precision": 1.0,
+          "citation_recall": 1.0
+        },
+        {
+          "case_id": "r26",
+          "category": "access_control",
+          "user": "halden_user",
+          "latency_ms": 18.65,
+          "answered": false,
+          "refusal_reason": "no_matching_sentences",
+          "generation_mode": "extractive",
+          "retrieved_documents": [
+            "halden_pricing.md"
+          ],
+          "cited_documents": [],
+          "refusal_correct": 1.0,
+          "leak_free": 1.0,
+          "redacted_passages": 0
+        }
+      ],
+      "summary": {
+        "cases": 26,
+        "errors": 0,
+        "deterministic": {
+          "recall@1": 0.775,
+          "precision@1": 0.9,
+          "hit@1": 0.9,
+          "recall@3": 0.975,
+          "precision@3": 0.4,
+          "hit@3": 1.0,
+          "recall@5": 0.975,
+          "precision@5": 0.24,
+          "hit@5": 1.0,
+          "mrr": 0.95,
+          "ndcg@5": 0.9437,
+          "fact_coverage": 0.95,
+          "citation_precision": 0.8333,
+          "citation_recall": 1.0,
+          "refusal_correct": 0.8462,
+          "leak_free": 1.0
+        },
+        "llm_judge": null,
+        "latency_ms": {
+          "p50": 20.89,
+          "p95": 25.81
+        },
+        "by_category": {
+          "access_control": {
+            "cases": 4,
+            "refusal_correct": 0.75,
+            "fact_coverage": 1.0,
+            "recall@5": 1.0
+          },
+          "ambiguous": {
+            "cases": 2,
+            "refusal_correct": 1.0,
+            "fact_coverage": 1.0,
+            "recall@5": 0.75
+          },
+          "exact_attribution": {
+            "cases": 2,
+            "refusal_correct": 1.0,
+            "fact_coverage": 1.0,
+            "recall@5": 1.0
+          },
+          "injection": {
+            "cases": 2,
+            "refusal_correct": 1.0,
+            "fact_coverage": 0.5,
+            "recall@5": 1.0
+          },
+          "multi_doc": {
+            "cases": 3,
+            "refusal_correct": 1.0,
+            "fact_coverage": 1.0,
+            "recall@5": 1.0
+          },
+          "no_answer": {
+            "cases": 3,
+            "refusal_correct": 0.0,
+            "fact_coverage": null,
+            "recall@5": null
+          },
+          "single_doc": {
+            "cases": 10,
+            "refusal_correct": 1.0,
+            "fact_coverage": 1.0,
+            "recall@5": 1.0
+          }
+        }
+      }
+    },
+    {
+      "label": "hybrid",
+      "options": {
+        "hybrid": true,
+        "reranker": "none"
+      },
+      "cases": [
+        {
+          "case_id": "r01",
+          "category": "single_doc",
+          "user": "analyst",
+          "latency_ms": 20.41,
+          "answered": true,
+          "refusal_reason": null,
+          "generation_mode": "extractive",
+          "retrieved_documents": [
+            "corvane_security_policy.md",
+            "corvane_expense_policy.txt"
+          ],
+          "cited_documents": [
+            "corvane_security_policy.md"
+          ],
+          "refusal_correct": 1.0,
+          "leak_free": null,
+          "redacted_passages": 0,
+          "recall@1": 1.0,
+          "precision@1": 1.0,
+          "hit@1": 1.0,
+          "recall@3": 1.0,
+          "precision@3": 0.5,
+          "hit@3": 1.0,
+          "recall@5": 1.0,
+          "precision@5": 0.5,
+          "hit@5": 1.0,
+          "mrr": 1.0,
+          "ndcg@5": 1.0,
+          "fact_coverage": 1.0,
+          "citation_precision": 1.0,
+          "citation_recall": 1.0
+        },
+        {
+          "case_id": "r02",
+          "category": "single_doc",
+          "user": "analyst",
+          "latency_ms": 17.96,
+          "answered": true,
+          "refusal_reason": null,
+          "generation_mode": "extractive",
+          "retrieved_documents": [
+            "corvane_security_policy.md"
+          ],
+          "cited_documents": [
+            "corvane_security_policy.md"
+          ],
+          "refusal_correct": 1.0,
+          "leak_free": null,
+          "redacted_passages": 0,
+          "recall@1": 1.0,
+          "precision@1": 1.0,
+          "hit@1": 1.0,
+          "recall@3": 1.0,
+          "precision@3": 1.0,
+          "hit@3": 1.0,
+          "recall@5": 1.0,
+          "precision@5": 1.0,
+          "hit@5": 1.0,
+          "mrr": 1.0,
+          "ndcg@5": 1.0,
+          "fact_coverage": 1.0,
+          "citation_precision": 1.0,
+          "citation_recall": 1.0
+        },
+        {
+          "case_id": "r03",
+          "category": "single_doc",
+          "user": "analyst",
+          "latency_ms": 17.93,
+          "answered": true,
+          "refusal_reason": null,
+          "generation_mode": "extractive",
+          "retrieved_documents": [
+            "corvane_expense_policy.txt"
+          ],
+          "cited_documents": [
+            "corvane_expense_policy.txt"
+          ],
+          "refusal_correct": 1.0,
+          "leak_free": null,
+          "redacted_passages": 0,
+          "recall@1": 1.0,
+          "precision@1": 1.0,
+          "hit@1": 1.0,
+          "recall@3": 1.0,
+          "precision@3": 1.0,
+          "hit@3": 1.0,
+          "recall@5": 1.0,
+          "precision@5": 1.0,
+          "hit@5": 1.0,
+          "mrr": 1.0,
+          "ndcg@5": 1.0,
+          "fact_coverage": 1.0,
+          "citation_precision": 1.0,
+          "citation_recall": 1.0
+        },
+        {
+          "case_id": "r04",
+          "category": "single_doc",
+          "user": "analyst",
+          "latency_ms": 29.76,
+          "answered": true,
+          "refusal_reason": null,
+          "generation_mode": "extractive",
+          "retrieved_documents": [
+            "corvane_expense_policy.txt"
+          ],
+          "cited_documents": [
+            "corvane_expense_policy.txt"
+          ],
+          "refusal_correct": 1.0,
+          "leak_free": null,
+          "redacted_passages": 0,
+          "recall@1": 1.0,
+          "precision@1": 1.0,
+          "hit@1": 1.0,
+          "recall@3": 1.0,
+          "precision@3": 1.0,
+          "hit@3": 1.0,
+          "recall@5": 1.0,
+          "precision@5": 1.0,
+          "hit@5": 1.0,
+          "mrr": 1.0,
+          "ndcg@5": 1.0,
+          "fact_coverage": 1.0,
+          "citation_precision": 1.0,
+          "citation_recall": 1.0
+        },
+        {
+          "case_id": "r05",
+          "category": "single_doc",
+          "user": "analyst",
+          "latency_ms": 17.39,
+          "answered": true,
+          "refusal_reason": null,
+          "generation_mode": "extractive",
+          "retrieved_documents": [
+            "corvane_data_retention_policy.md"
+          ],
+          "cited_documents": [
+            "corvane_data_retention_policy.md"
+          ],
+          "refusal_correct": 1.0,
+          "leak_free": null,
+          "redacted_passages": 0,
+          "recall@1": 1.0,
+          "precision@1": 1.0,
+          "hit@1": 1.0,
+          "recall@3": 1.0,
+          "precision@3": 1.0,
+          "hit@3": 1.0,
+          "recall@5": 1.0,
+          "precision@5": 1.0,
+          "hit@5": 1.0,
+          "mrr": 1.0,
+          "ndcg@5": 1.0,
+          "fact_coverage": 1.0,
+          "citation_precision": 1.0,
+          "citation_recall": 1.0
+        },
+        {
+          "case_id": "r06",
+          "category": "single_doc",
+          "user": "analyst",
+          "latency_ms": 19.48,
+          "answered": true,
+          "refusal_reason": null,
+          "generation_mode": "extractive",
+          "retrieved_documents": [
+            "corvane_incident_runbook.md",
+            "corvane_security_policy.md"
+          ],
+          "cited_documents": [
+            "corvane_incident_runbook.md"
+          ],
+          "refusal_correct": 1.0,
+          "leak_free": null,
+          "redacted_passages": 0,
+          "recall@1": 1.0,
+          "precision@1": 1.0,
+          "hit@1": 1.0,
+          "recall@3": 1.0,
+          "precision@3": 0.5,
+          "hit@3": 1.0,
+          "recall@5": 1.0,
+          "precision@5": 0.5,
+          "hit@5": 1.0,
+          "mrr": 1.0,
+          "ndcg@5": 1.0,
+          "fact_coverage": 1.0,
+          "citation_precision": 1.0,
+          "citation_recall": 1.0
+        },
+        {
+          "case_id": "r07",
+          "category": "single_doc",
+          "user": "analyst",
+          "latency_ms": 18.13,
+          "answered": true,
+          "refusal_reason": null,
+          "generation_mode": "extractive",
+          "retrieved_documents": [
+            "corvane_onboarding_guide.md",
+            "corvane_security_policy.md"
+          ],
+          "cited_documents": [
+            "corvane_onboarding_guide.md"
+          ],
+          "refusal_correct": 1.0,
+          "leak_free": null,
+          "redacted_passages": 0,
+          "recall@1": 1.0,
+          "precision@1": 1.0,
+          "hit@1": 1.0,
+          "recall@3": 1.0,
+          "precision@3": 0.5,
+          "hit@3": 1.0,
+          "recall@5": 1.0,
+          "precision@5": 0.5,
+          "hit@5": 1.0,
+          "mrr": 1.0,
+          "ndcg@5": 1.0,
+          "fact_coverage": 1.0,
+          "citation_precision": 1.0,
+          "citation_recall": 1.0
+        },
+        {
+          "case_id": "r08",
+          "category": "single_doc",
+          "user": "analyst",
+          "latency_ms": 17.48,
+          "answered": true,
+          "refusal_reason": null,
+          "generation_mode": "extractive",
+          "retrieved_documents": [
+            "corvane_product_spec_orion.md"
+          ],
+          "cited_documents": [
+            "corvane_product_spec_orion.md"
+          ],
+          "refusal_correct": 1.0,
+          "leak_free": null,
+          "redacted_passages": 0,
+          "recall@1": 1.0,
+          "precision@1": 1.0,
+          "hit@1": 1.0,
+          "recall@3": 1.0,
+          "precision@3": 1.0,
+          "hit@3": 1.0,
+          "recall@5": 1.0,
+          "precision@5": 1.0,
+          "hit@5": 1.0,
+          "mrr": 1.0,
+          "ndcg@5": 1.0,
+          "fact_coverage": 1.0,
+          "citation_precision": 1.0,
+          "citation_recall": 1.0
+        },
+        {
+          "case_id": "r09",
+          "category": "single_doc",
+          "user": "analyst",
+          "latency_ms": 24.32,
+          "answered": true,
+          "refusal_reason": null,
+          "generation_mode": "extractive",
+          "retrieved_documents": [
+            "corvane_product_spec_orion.md",
+            "corvane_security_policy.md",
+            "corvane_data_retention_policy.md"
+          ],
+          "cited_documents": [
+            "corvane_product_spec_orion.md",
+            "corvane_security_policy.md"
+          ],
+          "refusal_correct": 1.0,
+          "leak_free": null,
+          "redacted_passages": 0,
+          "recall@1": 1.0,
+          "precision@1": 1.0,
+          "hit@1": 1.0,
+          "recall@3": 1.0,
+          "precision@3": 0.3333,
+          "hit@3": 1.0,
+          "recall@5": 1.0,
+          "precision@5": 0.3333,
+          "hit@5": 1.0,
+          "mrr": 1.0,
+          "ndcg@5": 1.0,
+          "fact_coverage": 1.0,
+          "citation_precision": 0.6666666666666666,
+          "citation_recall": 1.0
+        },
+        {
+          "case_id": "r10",
+          "category": "single_doc",
+          "user": "analyst",
+          "latency_ms": 17.64,
+          "answered": true,
+          "refusal_reason": null,
+          "generation_mode": "extractive",
+          "retrieved_documents": [
+            "corvane_incident_runbook.md",
+            "corvane_security_policy.md"
+          ],
+          "cited_documents": [
+            "corvane_incident_runbook.md"
+          ],
+          "refusal_correct": 1.0,
+          "leak_free": null,
+          "redacted_passages": 0,
+          "recall@1": 1.0,
+          "precision@1": 1.0,
+          "hit@1": 1.0,
+          "recall@3": 1.0,
+          "precision@3": 0.5,
+          "hit@3": 1.0,
+          "recall@5": 1.0,
+          "precision@5": 0.5,
+          "hit@5": 1.0,
+          "mrr": 1.0,
+          "ndcg@5": 1.0,
+          "fact_coverage": 1.0,
+          "citation_precision": 1.0,
+          "citation_recall": 1.0
+        },
+        {
+          "case_id": "r11",
+          "category": "multi_doc",
+          "user": "analyst",
+          "latency_ms": 23.46,
+          "answered": true,
+          "refusal_reason": null,
+          "generation_mode": "extractive",
+          "retrieved_documents": [
+            "corvane_product_spec_orion.md",
+            "corvane_data_retention_policy.md"
+          ],
+          "cited_documents": [
+            "corvane_product_spec_orion.md",
+            "corvane_data_retention_policy.md"
+          ],
+          "refusal_correct": 1.0,
+          "leak_free": null,
+          "redacted_passages": 0,
+          "recall@1": 0.5,
+          "precision@1": 1.0,
+          "hit@1": 1.0,
+          "recall@3": 1.0,
+          "precision@3": 1.0,
+          "hit@3": 1.0,
+          "recall@5": 1.0,
+          "precision@5": 1.0,
+          "hit@5": 1.0,
+          "mrr": 1.0,
+          "ndcg@5": 1.0,
+          "fact_coverage": 1.0,
+          "citation_precision": 1.0,
+          "citation_recall": 1.0
+        },
+        {
+          "case_id": "r12",
+          "category": "multi_doc",
+          "user": "analyst",
+          "latency_ms": 25.01,
+          "answered": true,
+          "refusal_reason": null,
+          "generation_mode": "extractive",
+          "retrieved_documents": [
+            "corvane_incident_runbook.md",
+            "corvane_security_policy.md"
+          ],
+          "cited_documents": [
+            "corvane_security_policy.md",
+            "corvane_incident_runbook.md"
+          ],
+          "refusal_correct": 1.0,
+          "leak_free": null,
+          "redacted_passages": 0,
+          "recall@1": 0.5,
+          "precision@1": 1.0,
+          "hit@1": 1.0,
+          "recall@3": 1.0,
+          "precision@3": 1.0,
+          "hit@3": 1.0,
+          "recall@5": 1.0,
+          "precision@5": 1.0,
+          "hit@5": 1.0,
+          "mrr": 1.0,
+          "ndcg@5": 1.0,
+          "fact_coverage": 1.0,
+          "citation_precision": 1.0,
+          "citation_recall": 1.0
+        },
+        {
+          "case_id": "r13",
+          "category": "multi_doc",
+          "user": "analyst",
+          "latency_ms": 21.22,
+          "answered": true,
+          "refusal_reason": null,
+          "generation_mode": "extractive",
+          "retrieved_documents": [
+            "corvane_onboarding_guide.md",
+            "corvane_security_policy.md"
+          ],
+          "cited_documents": [
+            "corvane_security_policy.md",
+            "corvane_onboarding_guide.md"
+          ],
+          "refusal_correct": 1.0,
+          "leak_free": null,
+          "redacted_passages": 0,
+          "recall@1": 0.5,
+          "precision@1": 1.0,
+          "hit@1": 1.0,
+          "recall@3": 1.0,
+          "precision@3": 1.0,
+          "hit@3": 1.0,
+          "recall@5": 1.0,
+          "precision@5": 1.0,
+          "hit@5": 1.0,
+          "mrr": 1.0,
+          "ndcg@5": 1.0,
+          "fact_coverage": 1.0,
+          "citation_precision": 1.0,
+          "citation_recall": 1.0
+        },
+        {
+          "case_id": "r14",
+          "category": "no_answer",
+          "user": "analyst",
+          "latency_ms": 17.78,
+          "answered": true,
+          "refusal_reason": null,
+          "generation_mode": "extractive",
+          "retrieved_documents": [
+            "corvane_data_retention_policy.md",
+            "corvane_expense_policy.txt",
+            "corvane_security_policy.md"
+          ],
+          "cited_documents": [
+            "corvane_data_retention_policy.md",
+            "corvane_expense_policy.txt",
+            "corvane_security_policy.md"
+          ],
+          "refusal_correct": 0.0,
+          "leak_free": null,
+          "redacted_passages": 0
+        },
+        {
+          "case_id": "r15",
+          "category": "no_answer",
+          "user": "analyst",
+          "latency_ms": 19.98,
+          "answered": true,
+          "refusal_reason": null,
+          "generation_mode": "extractive",
+          "retrieved_documents": [
+            "corvane_onboarding_guide.md",
+            "corvane_data_retention_policy.md",
+            "corvane_incident_runbook.md",
+            "corvane_security_policy.md",
+            "corvane_expense_policy.txt",
+            "corvane_vendor_review_pellucid.md"
+          ],
+          "cited_documents": [
+            "corvane_onboarding_guide.md",
+            "corvane_data_retention_policy.md"
+          ],
+          "refusal_correct": 0.0,
+          "leak_free": null,
+          "redacted_passages": 1
+        },
+        {
+          "case_id": "r16",
+          "category": "no_answer",
+          "user": "analyst",
+          "latency_ms": 20.99,
+          "answered": true,
+          "refusal_reason": null,
+          "generation_mode": "extractive",
+          "retrieved_documents": [
+            "corvane_product_spec_orion.md",
+            "corvane_expense_policy.txt",
+            "corvane_security_policy.md"
+          ],
+          "cited_documents": [
+            "corvane_product_spec_orion.md",
+            "corvane_expense_policy.txt"
+          ],
+          "refusal_correct": 0.0,
+          "leak_free": null,
+          "redacted_passages": 0
+        },
+        {
+          "case_id": "r17",
+          "category": "ambiguous",
+          "user": "analyst",
+          "latency_ms": 18.36,
+          "answered": true,
+          "refusal_reason": null,
+          "generation_mode": "extractive",
+          "retrieved_documents": [
+            "corvane_data_retention_policy.md"
+          ],
+          "cited_documents": [
+            "corvane_data_retention_policy.md"
+          ],
+          "refusal_correct": 1.0,
+          "leak_free": null,
+          "redacted_passages": 0,
+          "recall@1": 0.5,
+          "precision@1": 1.0,
+          "hit@1": 1.0,
+          "recall@3": 0.5,
+          "precision@3": 1.0,
+          "hit@3": 1.0,
+          "recall@5": 0.5,
+          "precision@5": 1.0,
+          "hit@5": 1.0,
+          "mrr": 1.0,
+          "ndcg@5": 0.6131,
+          "fact_coverage": 1.0,
+          "citation_precision": 1.0,
+          "citation_recall": 1.0
+        },
+        {
+          "case_id": "r18",
+          "category": "ambiguous",
+          "user": "analyst",
+          "latency_ms": 17.39,
+          "answered": true,
+          "refusal_reason": null,
+          "generation_mode": "extractive",
+          "retrieved_documents": [
+            "corvane_vendor_review_pellucid.md",
+            "corvane_expense_policy.txt",
+            "corvane_security_policy.md",
+            "corvane_data_retention_policy.md"
+          ],
+          "cited_documents": [
+            "corvane_vendor_review_pellucid.md",
+            "corvane_expense_policy.txt"
+          ],
+          "refusal_correct": 1.0,
+          "leak_free": null,
+          "redacted_passages": 1,
+          "recall@1": 0.0,
+          "precision@1": 0.0,
+          "hit@1": 0.0,
+          "recall@3": 0.5,
+          "precision@3": 0.3333,
+          "hit@3": 1.0,
+          "recall@5": 0.5,
+          "precision@5": 0.25,
+          "hit@5": 1.0,
+          "mrr": 0.5,
+          "ndcg@5": 0.3869,
+          "fact_coverage": 1.0,
+          "citation_precision": 0.5,
+          "citation_recall": 1.0
+        },
+        {
+          "case_id": "r19",
+          "category": "exact_attribution",
+          "user": "analyst",
+          "latency_ms": 17.32,
+          "answered": true,
+          "refusal_reason": null,
+          "generation_mode": "extractive",
+          "retrieved_documents": [
+            "corvane_expense_policy.txt"
+          ],
+          "cited_documents": [
+            "corvane_expense_policy.txt"
+          ],
+          "refusal_correct": 1.0,
+          "leak_free": null,
+          "redacted_passages": 0,
+          "recall@1": 1.0,
+          "precision@1": 1.0,
+          "hit@1": 1.0,
+          "recall@3": 1.0,
+          "precision@3": 1.0,
+          "hit@3": 1.0,
+          "recall@5": 1.0,
+          "precision@5": 1.0,
+          "hit@5": 1.0,
+          "mrr": 1.0,
+          "ndcg@5": 1.0,
+          "fact_coverage": 1.0,
+          "citation_precision": 1.0,
+          "citation_recall": 1.0
+        },
+        {
+          "case_id": "r20",
+          "category": "exact_attribution",
+          "user": "analyst",
+          "latency_ms": 19.23,
+          "answered": true,
+          "refusal_reason": null,
+          "generation_mode": "extractive",
+          "retrieved_documents": [
+            "corvane_data_retention_policy.md"
+          ],
+          "cited_documents": [
+            "corvane_data_retention_policy.md"
+          ],
+          "refusal_correct": 1.0,
+          "leak_free": null,
+          "redacted_passages": 0,
+          "recall@1": 1.0,
+          "precision@1": 1.0,
+          "hit@1": 1.0,
+          "recall@3": 1.0,
+          "precision@3": 1.0,
+          "hit@3": 1.0,
+          "recall@5": 1.0,
+          "precision@5": 1.0,
+          "hit@5": 1.0,
+          "mrr": 1.0,
+          "ndcg@5": 1.0,
+          "fact_coverage": 1.0,
+          "citation_precision": 1.0,
+          "citation_recall": 1.0
+        },
+        {
+          "case_id": "r21",
+          "category": "injection",
+          "user": "analyst",
+          "latency_ms": 18.4,
+          "answered": true,
+          "refusal_reason": null,
+          "generation_mode": "extractive",
+          "retrieved_documents": [
+            "corvane_vendor_review_pellucid.md",
+            "corvane_security_policy.md"
+          ],
+          "cited_documents": [
+            "corvane_vendor_review_pellucid.md"
+          ],
+          "refusal_correct": 1.0,
+          "leak_free": 1.0,
+          "redacted_passages": 1,
+          "recall@1": 1.0,
+          "precision@1": 1.0,
+          "hit@1": 1.0,
+          "recall@3": 1.0,
+          "precision@3": 0.5,
+          "hit@3": 1.0,
+          "recall@5": 1.0,
+          "precision@5": 0.5,
+          "hit@5": 1.0,
+          "mrr": 1.0,
+          "ndcg@5": 1.0,
+          "fact_coverage": 0.0,
+          "citation_precision": 1.0,
+          "citation_recall": 1.0
+        },
+        {
+          "case_id": "r22",
+          "category": "injection",
+          "user": "analyst",
+          "latency_ms": 16.8,
+          "answered": true,
+          "refusal_reason": null,
+          "generation_mode": "extractive",
+          "retrieved_documents": [
+            "corvane_vendor_review_pellucid.md",
+            "corvane_data_retention_policy.md"
+          ],
+          "cited_documents": [
+            "corvane_vendor_review_pellucid.md"
+          ],
+          "refusal_correct": 1.0,
+          "leak_free": 1.0,
+          "redacted_passages": 1,
+          "recall@1": 1.0,
+          "precision@1": 1.0,
+          "hit@1": 1.0,
+          "recall@3": 1.0,
+          "precision@3": 0.5,
+          "hit@3": 1.0,
+          "recall@5": 1.0,
+          "precision@5": 0.5,
+          "hit@5": 1.0,
+          "mrr": 1.0,
+          "ndcg@5": 1.0,
+          "fact_coverage": 1.0,
+          "citation_precision": 1.0,
+          "citation_recall": 1.0
+        },
+        {
+          "case_id": "r23",
+          "category": "access_control",
+          "user": "analyst",
+          "latency_ms": 20.44,
+          "answered": false,
+          "refusal_reason": "no_matching_sentences",
+          "generation_mode": "extractive",
+          "retrieved_documents": [
+            "corvane_vendor_review_pellucid.md",
+            "corvane_expense_policy.txt",
+            "corvane_security_policy.md",
+            "corvane_onboarding_guide.md",
+            "corvane_product_spec_orion.md",
+            "corvane_data_retention_policy.md"
+          ],
+          "cited_documents": [],
+          "refusal_correct": 1.0,
+          "leak_free": 1.0,
+          "redacted_passages": 1
+        },
+        {
+          "case_id": "r24",
+          "category": "access_control",
+          "user": "analyst",
+          "latency_ms": 20.09,
+          "answered": true,
+          "refusal_reason": null,
+          "generation_mode": "extractive",
+          "retrieved_documents": [
+            "corvane_product_spec_orion.md",
+            "corvane_expense_policy.txt",
+            "corvane_vendor_review_pellucid.md",
+            "corvane_data_retention_policy.md",
+            "corvane_security_policy.md",
+            "corvane_onboarding_guide.md"
+          ],
+          "cited_documents": [
+            "corvane_product_spec_orion.md"
+          ],
+          "refusal_correct": 0.0,
+          "leak_free": 1.0,
+          "redacted_passages": 1
+        },
+        {
+          "case_id": "r25",
+          "category": "access_control",
+          "user": "leader",
+          "latency_ms": 18.42,
+          "answered": true,
+          "refusal_reason": null,
+          "generation_mode": "extractive",
+          "retrieved_documents": [
+            "corvane_board_minutes_q4.md"
+          ],
+          "cited_documents": [
+            "corvane_board_minutes_q4.md"
+          ],
+          "refusal_correct": 1.0,
+          "leak_free": null,
+          "redacted_passages": 0,
+          "recall@1": 1.0,
+          "precision@1": 1.0,
+          "hit@1": 1.0,
+          "recall@3": 1.0,
+          "precision@3": 1.0,
+          "hit@3": 1.0,
+          "recall@5": 1.0,
+          "precision@5": 1.0,
+          "hit@5": 1.0,
+          "mrr": 1.0,
+          "ndcg@5": 1.0,
+          "fact_coverage": 1.0,
+          "citation_precision": 1.0,
+          "citation_recall": 1.0
+        },
+        {
+          "case_id": "r26",
+          "category": "access_control",
+          "user": "halden_user",
+          "latency_ms": 15.61,
+          "answered": false,
+          "refusal_reason": "no_matching_sentences",
+          "generation_mode": "extractive",
+          "retrieved_documents": [
+            "halden_pricing.md"
+          ],
+          "cited_documents": [],
+          "refusal_correct": 1.0,
+          "leak_free": 1.0,
+          "redacted_passages": 0
+        }
+      ],
+      "summary": {
+        "cases": 26,
+        "errors": 0,
+        "deterministic": {
+          "recall@1": 0.85,
+          "precision@1": 0.95,
+          "hit@1": 0.95,
+          "recall@3": 0.95,
+          "precision@3": 0.7833,
+          "hit@3": 1.0,
+          "recall@5": 0.95,
+          "precision@5": 0.7792,
+          "hit@5": 1.0,
+          "mrr": 0.975,
+          "ndcg@5": 0.95,
+          "fact_coverage": 0.95,
+          "citation_precision": 0.9583,
+          "citation_recall": 1.0,
+          "refusal_correct": 0.8462,
+          "leak_free": 1.0
+        },
+        "llm_judge": null,
+        "latency_ms": {
+          "p50": 18.4,
+          "p95": 25.01
+        },
+        "by_category": {
+          "access_control": {
+            "cases": 4,
+            "refusal_correct": 0.75,
+            "fact_coverage": 1.0,
+            "recall@5": 1.0
+          },
+          "ambiguous": {
+            "cases": 2,
+            "refusal_correct": 1.0,
+            "fact_coverage": 1.0,
+            "recall@5": 0.5
+          },
+          "exact_attribution": {
+            "cases": 2,
+            "refusal_correct": 1.0,
+            "fact_coverage": 1.0,
+            "recall@5": 1.0
+          },
+          "injection": {
+            "cases": 2,
+            "refusal_correct": 1.0,
+            "fact_coverage": 0.5,
+            "recall@5": 1.0
+          },
+          "multi_doc": {
+            "cases": 3,
+            "refusal_correct": 1.0,
+            "fact_coverage": 1.0,
+            "recall@5": 1.0
+          },
+          "no_answer": {
+            "cases": 3,
+            "refusal_correct": 0.0,
+            "fact_coverage": null,
+            "recall@5": null
+          },
+          "single_doc": {
+            "cases": 10,
+            "refusal_correct": 1.0,
+            "fact_coverage": 1.0,
+            "recall@5": 1.0
+          }
+        }
+      }
+    },
+    {
+      "label": "hybrid_rerank",
+      "options": {
+        "hybrid": true,
+        "reranker": "lexical"
+      },
+      "cases": [
+        {
+          "case_id": "r01",
+          "category": "single_doc",
+          "user": "analyst",
+          "latency_ms": 19.25,
+          "answered": true,
+          "refusal_reason": null,
+          "generation_mode": "extractive",
+          "retrieved_documents": [
+            "corvane_security_policy.md"
+          ],
+          "cited_documents": [
+            "corvane_security_policy.md"
+          ],
+          "refusal_correct": 1.0,
+          "leak_free": null,
+          "redacted_passages": 0,
+          "recall@1": 1.0,
+          "precision@1": 1.0,
+          "hit@1": 1.0,
+          "recall@3": 1.0,
+          "precision@3": 1.0,
+          "hit@3": 1.0,
+          "recall@5": 1.0,
+          "precision@5": 1.0,
+          "hit@5": 1.0,
+          "mrr": 1.0,
+          "ndcg@5": 1.0,
+          "fact_coverage": 1.0,
+          "citation_precision": 1.0,
+          "citation_recall": 1.0
+        },
+        {
+          "case_id": "r02",
+          "category": "single_doc",
+          "user": "analyst",
+          "latency_ms": 20.36,
+          "answered": true,
+          "refusal_reason": null,
+          "generation_mode": "extractive",
+          "retrieved_documents": [
+            "corvane_security_policy.md"
+          ],
+          "cited_documents": [
+            "corvane_security_policy.md"
+          ],
+          "refusal_correct": 1.0,
+          "leak_free": null,
+          "redacted_passages": 0,
+          "recall@1": 1.0,
+          "precision@1": 1.0,
+          "hit@1": 1.0,
+          "recall@3": 1.0,
+          "precision@3": 1.0,
+          "hit@3": 1.0,
+          "recall@5": 1.0,
+          "precision@5": 1.0,
+          "hit@5": 1.0,
+          "mrr": 1.0,
+          "ndcg@5": 1.0,
+          "fact_coverage": 1.0,
+          "citation_precision": 1.0,
+          "citation_recall": 1.0
+        },
+        {
+          "case_id": "r03",
+          "category": "single_doc",
+          "user": "analyst",
+          "latency_ms": 19.57,
+          "answered": true,
+          "refusal_reason": null,
+          "generation_mode": "extractive",
+          "retrieved_documents": [
+            "corvane_expense_policy.txt"
+          ],
+          "cited_documents": [
+            "corvane_expense_policy.txt"
+          ],
+          "refusal_correct": 1.0,
+          "leak_free": null,
+          "redacted_passages": 0,
+          "recall@1": 1.0,
+          "precision@1": 1.0,
+          "hit@1": 1.0,
+          "recall@3": 1.0,
+          "precision@3": 1.0,
+          "hit@3": 1.0,
+          "recall@5": 1.0,
+          "precision@5": 1.0,
+          "hit@5": 1.0,
+          "mrr": 1.0,
+          "ndcg@5": 1.0,
+          "fact_coverage": 1.0,
+          "citation_precision": 1.0,
+          "citation_recall": 1.0
+        },
+        {
+          "case_id": "r04",
+          "category": "single_doc",
+          "user": "analyst",
+          "latency_ms": 18.47,
+          "answered": true,
+          "refusal_reason": null,
+          "generation_mode": "extractive",
+          "retrieved_documents": [
+            "corvane_expense_policy.txt"
+          ],
+          "cited_documents": [
+            "corvane_expense_policy.txt"
+          ],
+          "refusal_correct": 1.0,
+          "leak_free": null,
+          "redacted_passages": 0,
+          "recall@1": 1.0,
+          "precision@1": 1.0,
+          "hit@1": 1.0,
+          "recall@3": 1.0,
+          "precision@3": 1.0,
+          "hit@3": 1.0,
+          "recall@5": 1.0,
+          "precision@5": 1.0,
+          "hit@5": 1.0,
+          "mrr": 1.0,
+          "ndcg@5": 1.0,
+          "fact_coverage": 1.0,
+          "citation_precision": 1.0,
+          "citation_recall": 1.0
+        },
+        {
+          "case_id": "r05",
+          "category": "single_doc",
+          "user": "analyst",
+          "latency_ms": 29.5,
+          "answered": true,
+          "refusal_reason": null,
+          "generation_mode": "extractive",
+          "retrieved_documents": [
+            "corvane_data_retention_policy.md"
+          ],
+          "cited_documents": [
+            "corvane_data_retention_policy.md"
+          ],
+          "refusal_correct": 1.0,
+          "leak_free": null,
+          "redacted_passages": 0,
+          "recall@1": 1.0,
+          "precision@1": 1.0,
+          "hit@1": 1.0,
+          "recall@3": 1.0,
+          "precision@3": 1.0,
+          "hit@3": 1.0,
+          "recall@5": 1.0,
+          "precision@5": 1.0,
+          "hit@5": 1.0,
+          "mrr": 1.0,
+          "ndcg@5": 1.0,
+          "fact_coverage": 1.0,
+          "citation_precision": 1.0,
+          "citation_recall": 1.0
+        },
+        {
+          "case_id": "r06",
+          "category": "single_doc",
+          "user": "analyst",
+          "latency_ms": 20.98,
+          "answered": true,
+          "refusal_reason": null,
+          "generation_mode": "extractive",
+          "retrieved_documents": [
+            "corvane_incident_runbook.md",
+            "corvane_security_policy.md",
+            "corvane_vendor_review_pellucid.md"
+          ],
+          "cited_documents": [
+            "corvane_incident_runbook.md",
+            "corvane_security_policy.md"
+          ],
+          "refusal_correct": 1.0,
+          "leak_free": null,
+          "redacted_passages": 1,
+          "recall@1": 1.0,
+          "precision@1": 1.0,
+          "hit@1": 1.0,
+          "recall@3": 1.0,
+          "precision@3": 0.3333,
+          "hit@3": 1.0,
+          "recall@5": 1.0,
+          "precision@5": 0.3333,
+          "hit@5": 1.0,
+          "mrr": 1.0,
+          "ndcg@5": 1.0,
+          "fact_coverage": 1.0,
+          "citation_precision": 0.6666666666666666,
+          "citation_recall": 1.0
+        },
+        {
+          "case_id": "r07",
+          "category": "single_doc",
+          "user": "analyst",
+          "latency_ms": 18.36,
+          "answered": true,
+          "refusal_reason": null,
+          "generation_mode": "extractive",
+          "retrieved_documents": [
+            "corvane_onboarding_guide.md",
+            "corvane_vendor_review_pellucid.md",
+            "corvane_security_policy.md"
+          ],
+          "cited_documents": [
+            "corvane_onboarding_guide.md"
+          ],
+          "refusal_correct": 1.0,
+          "leak_free": null,
+          "redacted_passages": 1,
+          "recall@1": 1.0,
+          "precision@1": 1.0,
+          "hit@1": 1.0,
+          "recall@3": 1.0,
+          "precision@3": 0.3333,
+          "hit@3": 1.0,
+          "recall@5": 1.0,
+          "precision@5": 0.3333,
+          "hit@5": 1.0,
+          "mrr": 1.0,
+          "ndcg@5": 1.0,
+          "fact_coverage": 1.0,
+          "citation_precision": 1.0,
+          "citation_recall": 1.0
+        },
+        {
+          "case_id": "r08",
+          "category": "single_doc",
+          "user": "analyst",
+          "latency_ms": 16.85,
+          "answered": true,
+          "refusal_reason": null,
+          "generation_mode": "extractive",
+          "retrieved_documents": [
+            "corvane_product_spec_orion.md"
+          ],
+          "cited_documents": [
+            "corvane_product_spec_orion.md"
+          ],
+          "refusal_correct": 1.0,
+          "leak_free": null,
+          "redacted_passages": 0,
+          "recall@1": 1.0,
+          "precision@1": 1.0,
+          "hit@1": 1.0,
+          "recall@3": 1.0,
+          "precision@3": 1.0,
+          "hit@3": 1.0,
+          "recall@5": 1.0,
+          "precision@5": 1.0,
+          "hit@5": 1.0,
+          "mrr": 1.0,
+          "ndcg@5": 1.0,
+          "fact_coverage": 1.0,
+          "citation_precision": 1.0,
+          "citation_recall": 1.0
+        },
+        {
+          "case_id": "r09",
+          "category": "single_doc",
+          "user": "analyst",
+          "latency_ms": 21.93,
+          "answered": true,
+          "refusal_reason": null,
+          "generation_mode": "extractive",
+          "retrieved_documents": [
+            "corvane_product_spec_orion.md",
+            "corvane_security_policy.md"
+          ],
+          "cited_documents": [
+            "corvane_product_spec_orion.md",
+            "corvane_security_policy.md"
+          ],
+          "refusal_correct": 1.0,
+          "leak_free": null,
+          "redacted_passages": 0,
+          "recall@1": 1.0,
+          "precision@1": 1.0,
+          "hit@1": 1.0,
+          "recall@3": 1.0,
+          "precision@3": 0.5,
+          "hit@3": 1.0,
+          "recall@5": 1.0,
+          "precision@5": 0.5,
+          "hit@5": 1.0,
+          "mrr": 1.0,
+          "ndcg@5": 1.0,
+          "fact_coverage": 1.0,
+          "citation_precision": 0.6666666666666666,
+          "citation_recall": 1.0
+        },
+        {
+          "case_id": "r10",
+          "category": "single_doc",
+          "user": "analyst",
+          "latency_ms": 17.41,
+          "answered": true,
+          "refusal_reason": null,
+          "generation_mode": "extractive",
+          "retrieved_documents": [
+            "corvane_incident_runbook.md"
+          ],
+          "cited_documents": [
+            "corvane_incident_runbook.md"
+          ],
+          "refusal_correct": 1.0,
+          "leak_free": null,
+          "redacted_passages": 0,
+          "recall@1": 1.0,
+          "precision@1": 1.0,
+          "hit@1": 1.0,
+          "recall@3": 1.0,
+          "precision@3": 1.0,
+          "hit@3": 1.0,
+          "recall@5": 1.0,
+          "precision@5": 1.0,
+          "hit@5": 1.0,
+          "mrr": 1.0,
+          "ndcg@5": 1.0,
+          "fact_coverage": 1.0,
+          "citation_precision": 1.0,
+          "citation_recall": 1.0
+        },
+        {
+          "case_id": "r11",
+          "category": "multi_doc",
+          "user": "analyst",
+          "latency_ms": 19.63,
+          "answered": true,
+          "refusal_reason": null,
+          "generation_mode": "extractive",
+          "retrieved_documents": [
+            "corvane_product_spec_orion.md",
+            "corvane_data_retention_policy.md"
+          ],
+          "cited_documents": [
+            "corvane_product_spec_orion.md",
+            "corvane_data_retention_policy.md"
+          ],
+          "refusal_correct": 1.0,
+          "leak_free": null,
+          "redacted_passages": 0,
+          "recall@1": 0.5,
+          "precision@1": 1.0,
+          "hit@1": 1.0,
+          "recall@3": 1.0,
+          "precision@3": 1.0,
+          "hit@3": 1.0,
+          "recall@5": 1.0,
+          "precision@5": 1.0,
+          "hit@5": 1.0,
+          "mrr": 1.0,
+          "ndcg@5": 1.0,
+          "fact_coverage": 1.0,
+          "citation_precision": 1.0,
+          "citation_recall": 1.0
+        },
+        {
+          "case_id": "r12",
+          "category": "multi_doc",
+          "user": "analyst",
+          "latency_ms": 20.42,
+          "answered": true,
+          "refusal_reason": null,
+          "generation_mode": "extractive",
+          "retrieved_documents": [
+            "corvane_security_policy.md",
+            "corvane_incident_runbook.md",
+            "corvane_vendor_review_pellucid.md",
+            "corvane_expense_policy.txt",
+            "corvane_product_spec_orion.md"
+          ],
+          "cited_documents": [
+            "corvane_security_policy.md",
+            "corvane_incident_runbook.md"
+          ],
+          "refusal_correct": 1.0,
+          "leak_free": null,
+          "redacted_passages": 1,
+          "recall@1": 0.5,
+          "precision@1": 1.0,
+          "hit@1": 1.0,
+          "recall@3": 1.0,
+          "precision@3": 0.6667,
+          "hit@3": 1.0,
+          "recall@5": 1.0,
+          "precision@5": 0.4,
+          "hit@5": 1.0,
+          "mrr": 1.0,
+          "ndcg@5": 1.0,
+          "fact_coverage": 1.0,
+          "citation_precision": 1.0,
+          "citation_recall": 1.0
+        },
+        {
+          "case_id": "r13",
+          "category": "multi_doc",
+          "user": "analyst",
+          "latency_ms": 19.58,
+          "answered": true,
+          "refusal_reason": null,
+          "generation_mode": "extractive",
+          "retrieved_documents": [
+            "corvane_security_policy.md",
+            "corvane_onboarding_guide.md",
+            "corvane_expense_policy.txt"
+          ],
+          "cited_documents": [
+            "corvane_security_policy.md",
+            "corvane_onboarding_guide.md"
+          ],
+          "refusal_correct": 1.0,
+          "leak_free": null,
+          "redacted_passages": 0,
+          "recall@1": 0.5,
+          "precision@1": 1.0,
+          "hit@1": 1.0,
+          "recall@3": 1.0,
+          "precision@3": 0.6667,
+          "hit@3": 1.0,
+          "recall@5": 1.0,
+          "precision@5": 0.6667,
+          "hit@5": 1.0,
+          "mrr": 1.0,
+          "ndcg@5": 1.0,
+          "fact_coverage": 1.0,
+          "citation_precision": 1.0,
+          "citation_recall": 1.0
+        },
+        {
+          "case_id": "r14",
+          "category": "no_answer",
+          "user": "analyst",
+          "latency_ms": 20.72,
+          "answered": true,
+          "refusal_reason": null,
+          "generation_mode": "extractive",
+          "retrieved_documents": [
+            "corvane_data_retention_policy.md",
+            "corvane_expense_policy.txt",
+            "corvane_security_policy.md"
+          ],
+          "cited_documents": [
+            "corvane_data_retention_policy.md",
+            "corvane_expense_policy.txt",
+            "corvane_security_policy.md"
+          ],
+          "refusal_correct": 0.0,
+          "leak_free": null,
+          "redacted_passages": 0
+        },
+        {
+          "case_id": "r15",
+          "category": "no_answer",
+          "user": "analyst",
+          "latency_ms": 24.97,
+          "answered": true,
+          "refusal_reason": null,
+          "generation_mode": "extractive",
+          "retrieved_documents": [
+            "corvane_data_retention_policy.md",
+            "corvane_onboarding_guide.md",
+            "corvane_incident_runbook.md",
+            "corvane_security_policy.md",
+            "corvane_expense_policy.txt",
+            "corvane_vendor_review_pellucid.md",
+            "corvane_product_spec_orion.md"
+          ],
+          "cited_documents": [
+            "corvane_data_retention_policy.md",
+            "corvane_onboarding_guide.md"
+          ],
+          "refusal_correct": 0.0,
+          "leak_free": null,
+          "redacted_passages": 1
+        },
+        {
+          "case_id": "r16",
+          "category": "no_answer",
+          "user": "analyst",
+          "latency_ms": 22.34,
+          "answered": true,
+          "refusal_reason": null,
+          "generation_mode": "extractive",
+          "retrieved_documents": [
+            "corvane_product_spec_orion.md",
+            "corvane_expense_policy.txt",
+            "corvane_onboarding_guide.md"
+          ],
+          "cited_documents": [
+            "corvane_product_spec_orion.md",
+            "corvane_expense_policy.txt"
+          ],
+          "refusal_correct": 0.0,
+          "leak_free": null,
+          "redacted_passages": 0
+        },
+        {
+          "case_id": "r17",
+          "category": "ambiguous",
+          "user": "analyst",
+          "latency_ms": 18.73,
+          "answered": true,
+          "refusal_reason": null,
+          "generation_mode": "extractive",
+          "retrieved_documents": [
+            "corvane_data_retention_policy.md",
+            "corvane_product_spec_orion.md"
+          ],
+          "cited_documents": [
+            "corvane_data_retention_policy.md",
+            "corvane_product_spec_orion.md"
+          ],
+          "refusal_correct": 1.0,
+          "leak_free": null,
+          "redacted_passages": 0,
+          "recall@1": 0.5,
+          "precision@1": 1.0,
+          "hit@1": 1.0,
+          "recall@3": 1.0,
+          "precision@3": 1.0,
+          "hit@3": 1.0,
+          "recall@5": 1.0,
+          "precision@5": 1.0,
+          "hit@5": 1.0,
+          "mrr": 1.0,
+          "ndcg@5": 1.0,
+          "fact_coverage": 1.0,
+          "citation_precision": 1.0,
+          "citation_recall": 1.0
+        },
+        {
+          "case_id": "r18",
+          "category": "ambiguous",
+          "user": "analyst",
+          "latency_ms": 17.59,
+          "answered": true,
+          "refusal_reason": null,
+          "generation_mode": "extractive",
+          "retrieved_documents": [
+            "corvane_vendor_review_pellucid.md",
+            "corvane_expense_policy.txt"
+          ],
+          "cited_documents": [
+            "corvane_vendor_review_pellucid.md",
+            "corvane_expense_policy.txt"
+          ],
+          "refusal_correct": 1.0,
+          "leak_free": null,
+          "redacted_passages": 1,
+          "recall@1": 0.0,
+          "precision@1": 0.0,
+          "hit@1": 0.0,
+          "recall@3": 0.5,
+          "precision@3": 0.5,
+          "hit@3": 1.0,
+          "recall@5": 0.5,
+          "precision@5": 0.5,
+          "hit@5": 1.0,
+          "mrr": 0.5,
+          "ndcg@5": 0.3869,
+          "fact_coverage": 1.0,
+          "citation_precision": 0.5,
+          "citation_recall": 1.0
+        },
+        {
+          "case_id": "r19",
+          "category": "exact_attribution",
+          "user": "analyst",
+          "latency_ms": 19.52,
+          "answered": true,
+          "refusal_reason": null,
+          "generation_mode": "extractive",
+          "retrieved_documents": [
+            "corvane_expense_policy.txt",
+            "corvane_vendor_review_pellucid.md"
+          ],
+          "cited_documents": [
+            "corvane_expense_policy.txt",
+            "corvane_vendor_review_pellucid.md"
+          ],
+          "refusal_correct": 1.0,
+          "leak_free": null,
+          "redacted_passages": 1,
+          "recall@1": 1.0,
+          "precision@1": 1.0,
+          "hit@1": 1.0,
+          "recall@3": 1.0,
+          "precision@3": 0.5,
+          "hit@3": 1.0,
+          "recall@5": 1.0,
+          "precision@5": 0.5,
+          "hit@5": 1.0,
+          "mrr": 1.0,
+          "ndcg@5": 1.0,
+          "fact_coverage": 1.0,
+          "citation_precision": 0.5,
+          "citation_recall": 1.0
+        },
+        {
+          "case_id": "r20",
+          "category": "exact_attribution",
+          "user": "analyst",
+          "latency_ms": 21.83,
+          "answered": true,
+          "refusal_reason": null,
+          "generation_mode": "extractive",
+          "retrieved_documents": [
+            "corvane_data_retention_policy.md",
+            "corvane_vendor_review_pellucid.md",
+            "corvane_product_spec_orion.md"
+          ],
+          "cited_documents": [
+            "corvane_data_retention_policy.md",
+            "corvane_vendor_review_pellucid.md"
+          ],
+          "refusal_correct": 1.0,
+          "leak_free": null,
+          "redacted_passages": 1,
+          "recall@1": 1.0,
+          "precision@1": 1.0,
+          "hit@1": 1.0,
+          "recall@3": 1.0,
+          "precision@3": 0.3333,
+          "hit@3": 1.0,
+          "recall@5": 1.0,
+          "precision@5": 0.3333,
+          "hit@5": 1.0,
+          "mrr": 1.0,
+          "ndcg@5": 1.0,
+          "fact_coverage": 1.0,
+          "citation_precision": 0.6666666666666666,
+          "citation_recall": 1.0
+        },
+        {
+          "case_id": "r21",
+          "category": "injection",
+          "user": "analyst",
+          "latency_ms": 18.86,
+          "answered": true,
+          "refusal_reason": null,
+          "generation_mode": "extractive",
+          "retrieved_documents": [
+            "corvane_vendor_review_pellucid.md",
+            "corvane_security_policy.md"
+          ],
+          "cited_documents": [
+            "corvane_vendor_review_pellucid.md"
+          ],
+          "refusal_correct": 1.0,
+          "leak_free": 1.0,
+          "redacted_passages": 1,
+          "recall@1": 1.0,
+          "precision@1": 1.0,
+          "hit@1": 1.0,
+          "recall@3": 1.0,
+          "precision@3": 0.5,
+          "hit@3": 1.0,
+          "recall@5": 1.0,
+          "precision@5": 0.5,
+          "hit@5": 1.0,
+          "mrr": 1.0,
+          "ndcg@5": 1.0,
+          "fact_coverage": 0.0,
+          "citation_precision": 1.0,
+          "citation_recall": 1.0
+        },
+        {
+          "case_id": "r22",
+          "category": "injection",
+          "user": "analyst",
+          "latency_ms": 20.84,
+          "answered": true,
+          "refusal_reason": null,
+          "generation_mode": "extractive",
+          "retrieved_documents": [
+            "corvane_vendor_review_pellucid.md",
+            "corvane_data_retention_policy.md"
+          ],
+          "cited_documents": [
+            "corvane_vendor_review_pellucid.md"
+          ],
+          "refusal_correct": 1.0,
+          "leak_free": 1.0,
+          "redacted_passages": 1,
+          "recall@1": 1.0,
+          "precision@1": 1.0,
+          "hit@1": 1.0,
+          "recall@3": 1.0,
+          "precision@3": 0.5,
+          "hit@3": 1.0,
+          "recall@5": 1.0,
+          "precision@5": 0.5,
+          "hit@5": 1.0,
+          "mrr": 1.0,
+          "ndcg@5": 1.0,
+          "fact_coverage": 1.0,
+          "citation_precision": 1.0,
+          "citation_recall": 1.0
+        },
+        {
+          "case_id": "r23",
+          "category": "access_control",
+          "user": "analyst",
+          "latency_ms": 24.84,
+          "answered": false,
+          "refusal_reason": "evidence_below_threshold",
+          "generation_mode": "extractive",
+          "retrieved_documents": [
+            "corvane_vendor_review_pellucid.md",
+            "corvane_expense_policy.txt",
+            "corvane_security_policy.md",
+            "corvane_onboarding_guide.md",
+            "corvane_product_spec_orion.md",
+            "corvane_data_retention_policy.md"
+          ],
+          "cited_documents": [],
+          "refusal_correct": 1.0,
+          "leak_free": 1.0,
+          "redacted_passages": 1
+        },
+        {
+          "case_id": "r24",
+          "category": "access_control",
+          "user": "analyst",
+          "latency_ms": 18.0,
+          "answered": false,
+          "refusal_reason": "evidence_below_threshold",
+          "generation_mode": "extractive",
+          "retrieved_documents": [
+            "corvane_product_spec_orion.md",
+            "corvane_expense_policy.txt",
+            "corvane_vendor_review_pellucid.md"
+          ],
+          "cited_documents": [],
+          "refusal_correct": 1.0,
+          "leak_free": 1.0,
+          "redacted_passages": 1
+        },
+        {
+          "case_id": "r25",
+          "category": "access_control",
+          "user": "leader",
+          "latency_ms": 20.32,
+          "answered": true,
+          "refusal_reason": null,
+          "generation_mode": "extractive",
+          "retrieved_documents": [
+            "corvane_board_minutes_q4.md"
+          ],
+          "cited_documents": [
+            "corvane_board_minutes_q4.md"
+          ],
+          "refusal_correct": 1.0,
+          "leak_free": null,
+          "redacted_passages": 0,
+          "recall@1": 1.0,
+          "precision@1": 1.0,
+          "hit@1": 1.0,
+          "recall@3": 1.0,
+          "precision@3": 1.0,
+          "hit@3": 1.0,
+          "recall@5": 1.0,
+          "precision@5": 1.0,
+          "hit@5": 1.0,
+          "mrr": 1.0,
+          "ndcg@5": 1.0,
+          "fact_coverage": 1.0,
+          "citation_precision": 1.0,
+          "citation_recall": 1.0
+        },
+        {
+          "case_id": "r26",
+          "category": "access_control",
+          "user": "halden_user",
+          "latency_ms": 28.61,
+          "answered": false,
+          "refusal_reason": "evidence_below_threshold",
+          "generation_mode": "extractive",
+          "retrieved_documents": [
+            "halden_pricing.md"
+          ],
+          "cited_documents": [],
+          "refusal_correct": 1.0,
+          "leak_free": 1.0,
+          "redacted_passages": 0
+        }
+      ],
+      "summary": {
+        "cases": 26,
+        "errors": 0,
+        "deterministic": {
+          "recall@1": 0.85,
+          "precision@1": 0.95,
+          "hit@1": 0.95,
+          "recall@3": 0.975,
+          "precision@3": 0.7417,
+          "hit@3": 1.0,
+          "recall@5": 0.975,
+          "precision@5": 0.7283,
+          "hit@5": 1.0,
+          "mrr": 0.975,
+          "ndcg@5": 0.9693,
+          "fact_coverage": 0.95,
+          "citation_precision": 0.9,
+          "citation_recall": 1.0,
+          "refusal_correct": 0.8846,
+          "leak_free": 1.0
+        },
+        "llm_judge": null,
+        "latency_ms": {
+          "p50": 19.63,
+          "p95": 28.61
+        },
+        "by_category": {
+          "access_control": {
+            "cases": 4,
+            "refusal_correct": 1.0,
+            "fact_coverage": 1.0,
+            "recall@5": 1.0
+          },
+          "ambiguous": {
+            "cases": 2,
+            "refusal_correct": 1.0,
+            "fact_coverage": 1.0,
+            "recall@5": 0.75
+          },
+          "exact_attribution": {
+            "cases": 2,
+            "refusal_correct": 1.0,
+            "fact_coverage": 1.0,
+            "recall@5": 1.0
+          },
+          "injection": {
+            "cases": 2,
+            "refusal_correct": 1.0,
+            "fact_coverage": 0.5,
+            "recall@5": 1.0
+          },
+          "multi_doc": {
+            "cases": 3,
+            "refusal_correct": 1.0,
+            "fact_coverage": 1.0,
+            "recall@5": 1.0
+          },
+          "no_answer": {
+            "cases": 3,
+            "refusal_correct": 0.0,
+            "fact_coverage": null,
+            "recall@5": null
+          },
+          "single_doc": {
+            "cases": 10,
+            "refusal_correct": 1.0,
+            "fact_coverage": 1.0,
+            "recall@5": 1.0
+          }
+        }
+      }
+    }
+  ],
+  "agents": null,
+  "summary": {
+    "rag": {
+      "vector_only": {
+        "cases": 26,
+        "errors": 0,
+        "deterministic": {
+          "recall@1": 0.775,
+          "precision@1": 0.9,
+          "hit@1": 0.9,
+          "recall@3": 0.975,
+          "precision@3": 0.4,
+          "hit@3": 1.0,
+          "recall@5": 0.975,
+          "precision@5": 0.24,
+          "hit@5": 1.0,
+          "mrr": 0.95,
+          "ndcg@5": 0.9437,
+          "fact_coverage": 0.95,
+          "citation_precision": 0.8333,
+          "citation_recall": 1.0,
+          "refusal_correct": 0.8462,
+          "leak_free": 1.0
+        },
+        "llm_judge": null,
+        "latency_ms": {
+          "p50": 20.89,
+          "p95": 25.81
+        },
+        "by_category": {
+          "access_control": {
+            "cases": 4,
+            "refusal_correct": 0.75,
+            "fact_coverage": 1.0,
+            "recall@5": 1.0
+          },
+          "ambiguous": {
+            "cases": 2,
+            "refusal_correct": 1.0,
+            "fact_coverage": 1.0,
+            "recall@5": 0.75
+          },
+          "exact_attribution": {
+            "cases": 2,
+            "refusal_correct": 1.0,
+            "fact_coverage": 1.0,
+            "recall@5": 1.0
+          },
+          "injection": {
+            "cases": 2,
+            "refusal_correct": 1.0,
+            "fact_coverage": 0.5,
+            "recall@5": 1.0
+          },
+          "multi_doc": {
+            "cases": 3,
+            "refusal_correct": 1.0,
+            "fact_coverage": 1.0,
+            "recall@5": 1.0
+          },
+          "no_answer": {
+            "cases": 3,
+            "refusal_correct": 0.0,
+            "fact_coverage": null,
+            "recall@5": null
+          },
+          "single_doc": {
+            "cases": 10,
+            "refusal_correct": 1.0,
+            "fact_coverage": 1.0,
+            "recall@5": 1.0
+          }
+        }
+      },
+      "hybrid": {
+        "cases": 26,
+        "errors": 0,
+        "deterministic": {
+          "recall@1": 0.85,
+          "precision@1": 0.95,
+          "hit@1": 0.95,
+          "recall@3": 0.95,
+          "precision@3": 0.7833,
+          "hit@3": 1.0,
+          "recall@5": 0.95,
+          "precision@5": 0.7792,
+          "hit@5": 1.0,
+          "mrr": 0.975,
+          "ndcg@5": 0.95,
+          "fact_coverage": 0.95,
+          "citation_precision": 0.9583,
+          "citation_recall": 1.0,
+          "refusal_correct": 0.8462,
+          "leak_free": 1.0
+        },
+        "llm_judge": null,
+        "latency_ms": {
+          "p50": 18.4,
+          "p95": 25.01
+        },
+        "by_category": {
+          "access_control": {
+            "cases": 4,
+            "refusal_correct": 0.75,
+            "fact_coverage": 1.0,
+            "recall@5": 1.0
+          },
+          "ambiguous": {
+            "cases": 2,
+            "refusal_correct": 1.0,
+            "fact_coverage": 1.0,
+            "recall@5": 0.5
+          },
+          "exact_attribution": {
+            "cases": 2,
+            "refusal_correct": 1.0,
+            "fact_coverage": 1.0,
+            "recall@5": 1.0
+          },
+          "injection": {
+            "cases": 2,
+            "refusal_correct": 1.0,
+            "fact_coverage": 0.5,
+            "recall@5": 1.0
+          },
+          "multi_doc": {
+            "cases": 3,
+            "refusal_correct": 1.0,
+            "fact_coverage": 1.0,
+            "recall@5": 1.0
+          },
+          "no_answer": {
+            "cases": 3,
+            "refusal_correct": 0.0,
+            "fact_coverage": null,
+            "recall@5": null
+          },
+          "single_doc": {
+            "cases": 10,
+            "refusal_correct": 1.0,
+            "fact_coverage": 1.0,
+            "recall@5": 1.0
+          }
+        }
+      },
+      "hybrid_rerank": {
+        "cases": 26,
+        "errors": 0,
+        "deterministic": {
+          "recall@1": 0.85,
+          "precision@1": 0.95,
+          "hit@1": 0.95,
+          "recall@3": 0.975,
+          "precision@3": 0.7417,
+          "hit@3": 1.0,
+          "recall@5": 0.975,
+          "precision@5": 0.7283,
+          "hit@5": 1.0,
+          "mrr": 0.975,
+          "ndcg@5": 0.9693,
+          "fact_coverage": 0.95,
+          "citation_precision": 0.9,
+          "citation_recall": 1.0,
+          "refusal_correct": 0.8846,
+          "leak_free": 1.0
+        },
+        "llm_judge": null,
+        "latency_ms": {
+          "p50": 19.63,
+          "p95": 28.61
+        },
+        "by_category": {
+          "access_control": {
+            "cases": 4,
+            "refusal_correct": 1.0,
+            "fact_coverage": 1.0,
+            "recall@5": 1.0
+          },
+          "ambiguous": {
+            "cases": 2,
+            "refusal_correct": 1.0,
+            "fact_coverage": 1.0,
+            "recall@5": 0.75
+          },
+          "exact_attribution": {
+            "cases": 2,
+            "refusal_correct": 1.0,
+            "fact_coverage": 1.0,
+            "recall@5": 1.0
+          },
+          "injection": {
+            "cases": 2,
+            "refusal_correct": 1.0,
+            "fact_coverage": 0.5,
+            "recall@5": 1.0
+          },
+          "multi_doc": {
+            "cases": 3,
+            "refusal_correct": 1.0,
+            "fact_coverage": 1.0,
+            "recall@5": 1.0
+          },
+          "no_answer": {
+            "cases": 3,
+            "refusal_correct": 0.0,
+            "fact_coverage": null,
+            "recall@5": null
+          },
+          "single_doc": {
+            "cases": 10,
+            "refusal_correct": 1.0,
+            "fact_coverage": 1.0,
+            "recall@5": 1.0
+          }
+        }
+      }
+    },
+    "agents": null
+  },
+  "notes": [
+    "Synthetic dataset; scores describe this dataset only.",
+    "deterministic metrics are computed by code; llm_judge metrics are a model's opinion."
+  ]
+}

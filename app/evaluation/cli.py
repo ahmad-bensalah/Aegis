@@ -54,6 +54,8 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     p.add_argument("--fail-on-regression", action="store_true")
     p.add_argument("--out", type=Path, default=None)
     p.add_argument("--label", default=None)
+    p.add_argument("--pause", type=float, default=0.0,
+                   help="seconds to wait between cases (for rate-limited model providers)")
     return p.parse_args(argv)
 
 
@@ -81,7 +83,7 @@ def main(argv: list[str] | None = None) -> int:
             print("--judge needs an LLM; run without --llm none", file=sys.stderr)
             return 2
         judge = LLMJudge(llm) if args.judge and llm is not None else None
-        evaluator = RAGEvaluator(env, judge)
+        evaluator = RAGEvaluator(env, judge, pause=args.pause)
         rag_runs = []
         for name in names:
             if CONFIGS[name].query_rewrite and llm is None:
@@ -89,7 +91,7 @@ def main(argv: list[str] | None = None) -> int:
                 continue
             print(f"running {name} ...", file=sys.stderr)
             rag_runs.append(evaluator.run(name, CONFIGS[name]))
-        agents = None if args.no_agents else AgentEvaluator(env).run()
+        agents = None if args.no_agents else AgentEvaluator(env, pause=args.pause).run()
 
         label = args.label or ("offline" if llm is None else f"{settings.llm.provider}")
         payload: dict[str, Any] = {

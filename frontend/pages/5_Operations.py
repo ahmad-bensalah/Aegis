@@ -24,10 +24,13 @@ except client.APIError as exc:
 usage = summary["usage"]
 c = st.columns(4)
 c[0].metric("Model calls", usage["calls"])
-c[1].metric("Estimated cost", f"${usage['total_cost_usd']:.4f}")
-c[2].metric("Calls with unknown price", usage["calls_with_unknown_price"])
-c[3].metric("Chat model", summary["models"]["chat"] or "none")
-st.caption("Counters cover this API process since it started. Local models are priced at 0.")
+unpriced = usage["calls_with_unknown_price"]
+c[1].metric("Estimated cost", f"${usage['total_cost_usd']:.4f}" + (" +?" if unpriced else ""),
+            help="Calls to models without a price in the model registry are not counted.")
+c[2].metric("Calls with unknown price", unpriced)
+c[3].metric("Model calls failed", sum(int(v.get("errors", 0)) for v in usage["by_model"].values()))
+st.caption(f"Chat model: `{summary['models']['chat'] or 'none'}` · embeddings: `{summary['models']['embedding']}` · "
+           "counters cover this API process since it started; local models are priced at 0.")
 
 st.subheader("Usage by model")
 st.dataframe([{"model": m, **v} for m, v in usage["by_model"].items()], hide_index=True, use_container_width=True)

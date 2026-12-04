@@ -95,3 +95,14 @@ def test_extractive_mode_cites_real_sentences() -> None:
     ans = GroundedGenerator(None, min_evidence_score=0.3).answer("minimum password characters", _sources())
     assert ans.generation_mode == "extractive" and ans.answered
     assert ans.citations and ans.citations[0].quote in TEXT
+
+
+def test_misnumbered_but_verbatim_quote_is_attributed_to_its_real_source() -> None:
+    from app.rag.citations.validator import with_markers
+
+    src = _sources()
+    check = check_citations("At least 14 characters.", [DraftCitation(source=3, quote="at least 14 characters")], src)
+    assert check.ok and check.valid[0].marker == 1
+    assert with_markers("At least 14 characters.", check) == "At least 14 characters. [1]"
+    # Text that is in no source is still rejected, whatever number it carries.
+    assert not check_citations("x", [DraftCitation(source=1, quote="passwords rotate every month")], src).ok

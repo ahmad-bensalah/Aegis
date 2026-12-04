@@ -32,19 +32,28 @@ st.markdown(
 )
 
 rag = latest.get("rag", [])
-if rag:
+metrics = ["recall@5", "precision@5", "mrr", "hit@5", "ndcg@5", "fact_coverage", "citation_precision",
+           "citation_recall", "refusal_correct", "leak_free"]
+rows, seen = [], set()
+for run in data["runs"]:  # newest first; keep the latest result of each (run label, configuration)
+    if run["file"] == "evaluation_results.json":
+        continue
+    for config, summ in (run["summary"].get("rag") or {}).items():
+        key = (run["label"], config)
+        if key in seen:
+            continue
+        seen.add(key)
+        d = summ["deterministic"]
+        rows.append({"run": run["label"], "config": config, **{m: d.get(m) for m in metrics},
+                     "errors": summ.get("errors", 0), "p95 ms": (summ.get("latency_ms") or {}).get("p95")})
+if rows:
     st.subheader("Retrieval and answers by configuration")
-    metrics = ["recall@5", "precision@5", "mrr", "hit@5", "ndcg@5", "fact_coverage", "citation_precision",
-               "citation_recall", "refusal_correct", "leak_free"]
-    rows = []
-    for r in rag:
-        d = r["summary"]["deterministic"]
-        rows.append({"config": r["label"], **{m: d.get(m) for m in metrics},
-                     "p95 ms": r["summary"]["latency_ms"].get("p95")})
+    st.caption("Latest result of every run label. Retrieval metrics do not depend on the chat model; "
+               "runs labelled 'retrieval' use extractive answers.")
     st.dataframe(rows, hide_index=True, use_container_width=True)
-    chart = {r["config"]: {m: r[m] or 0 for m in ("recall@5", "mrr", "fact_coverage", "refusal_correct")} for r in rows}
+    chart = {f"{r['run']} / {r['config']}": {m: r[m] or 0 for m in ("recall@5", "precision@5", "mrr")} for r in rows}
     st.bar_chart(chart, stack=False, height=320)
-
+if rag:
     judged = [(r["label"], r["summary"].get("llm_judge")) for r in rag if r["summary"].get("llm_judge")]
     if judged:
         st.subheader("LLM judge (model opinion)")

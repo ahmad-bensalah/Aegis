@@ -8,7 +8,13 @@ aegis-eval --llm none --embeddings hashing          # fully offline and determin
 aegis-eval --configs vector_only,hybrid,hybrid_rerank,hybrid_rerank_rewrite --judge
 aegis-eval --baseline evaluation_results/baseline.json --fail-on-regression
 aegis-eval --thresholds thresholds.json             # {"rag.hybrid_rerank.deterministic.recall@5": 0.8}
+aegis-eval --configs hybrid_rerank --pause 20       # space calls out for a rate-limited model provider
 ```
+
+Retrieval metrics do not involve the chat model, so configurations can be compared cheaply
+with `--llm none` (real embeddings, extractive answers) and the model-dependent answer and
+agent metrics measured separately on the chosen configuration. That is how the results in
+the README were produced.
 
 Each run builds a fresh Aegis instance in a temporary directory, loads `data/eval/`
 through the normal ingestion path, runs every case, and writes:

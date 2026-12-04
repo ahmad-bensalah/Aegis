@@ -59,4 +59,11 @@ def build_llm(settings: Settings) -> LLMProvider | None:
         timeout=cfg.timeout_seconds,
         max_retries=cfg.max_retries,
     )
-    return OpenAIChatProvider(client, cfg.chat_model, cfg.provider, temperature=cfg.temperature, max_tokens=cfg.max_output_tokens)
+    return OpenAIChatProvider(
+        client,
+        cfg.chat_model,
+        cfg.provider,
+        temperature=cfg.temperature,
+        max_tokens=cfg.max_output_tokens,
+        reasoning_effort=cfg.reasoning_effort,
+    )

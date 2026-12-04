@@ -118,13 +118,13 @@ class ResearchAgent:
         ctx = ToolContext(principal=principal, services=self.services)
         try:
             preview = (
-                preview_deletion(ctx, pending.args)  # type: ignore[arg-type]
-                if isinstance(pending.args, RequestDeletionInput)
+                preview_deletion(ctx, pending.tool_args)  # type: ignore[arg-type]
+                if isinstance(pending.tool_args, RequestDeletionInput)
                 else {}
             )
         except AegisError as exc:
             return self._failed(step, args, "denied", exc.message, 1, start)
-        request = build_approval_request(pending.spec, pending.args, step_id=step.id, requester=principal, preview=preview)
+        request = build_approval_request(pending.spec, pending.tool_args, step_id=step.id, requester=principal, preview=preview)
         record = ToolCallRecord(
             step_id=step.id,
             tool=step.tool,

@@ -34,6 +34,8 @@ class LLMSettings(BaseModel):
     max_output_tokens: int = Field(default=800, ge=16, le=8192)
     timeout_seconds: float = Field(default=60.0, gt=0)
     max_retries: int = Field(default=2, ge=0, le=5)
+    # Optional OpenAI "reasoning_effort" for reasoning models (low | medium | high). Sent only when set.
+    reasoning_effort: Literal["low", "medium", "high"] | None = None
 
 
 class AzureOpenAISettings(BaseModel):
@@ -95,6 +97,9 @@ class RetrievalSettings(BaseModel):
     reranker: RerankerName = "lexical"
     rerank_top_n: int = Field(default=5, ge=1, le=50)
     cross_encoder_model: str = "cross-encoder/ms-marco-MiniLM-L-6-v2"
+    # After reranking, drop passages scoring below this fraction of the best one, so the
+    # model is not handed clearly irrelevant text. 0 disables it.
+    relative_score_cutoff: float = Field(default=0.3, ge=0.0, le=1.0)
     context_window_neighbors: int = Field(default=0, ge=0, le=3)
     diversity_threshold: float | None = Field(default=0.95, ge=0.0, le=1.0)
 
@@ -132,7 +137,8 @@ class SecuritySettings(BaseModel):
 class AgentSettings(BaseModel):
     max_steps: int = Field(default=8, ge=1, le=30)
     max_tool_calls: int = Field(default=10, ge=1, le=50)
-    tool_timeout_seconds: float = Field(default=20.0, gt=0, le=300)
+    # Tools such as compare_documents call the model; hosted models can take tens of seconds.
+    tool_timeout_seconds: float = Field(default=60.0, gt=0, le=300)
     tool_retries: int = Field(default=1, ge=0, le=3)
     run_timeout_seconds: float = Field(default=180.0, gt=0, le=1800)
     # Four-eyes rule for sensitive actions: the requester cannot approve their own request.

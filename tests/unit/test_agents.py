@@ -8,7 +8,7 @@ import pytest
 from app.agents.approval import ApprovalDecision
 from app.agents.state import RunStatus
 from app.core.container import Container
-from app.core.exceptions import AuthorizationError, ConflictError
+from app.core.exceptions import AuthorizationError, ConflictError, NotFoundError
 from app.security.principal import Principal, Role
 from tests.conftest import principal
 from tests.helpers import FakeLLM
@@ -80,7 +80,9 @@ def test_deletion_approval_executes_once(container: Container, seeded: dict[str,
 
 def test_approval_rules(container: Container, seeded: dict[str, str], alice: Principal, carol: Principal) -> None:
     run = _deletion_run(container, alice)
-    with pytest.raises(AuthorizationError):  # viewers cannot approve
+    # Viewers cannot approve. They cannot even see someone else's run, so the service answers
+    # "not found"; the API route rejects them earlier with 403 (see test_api.py).
+    with pytest.raises((AuthorizationError, NotFoundError)):
         container.orchestrator.decide(carol, run.run_id, ApprovalDecision(decision="approve"))
     other_admin = principal("root-b", "tenant-b", Role.ADMIN)
     with pytest.raises(Exception):  # other tenant: run is not found

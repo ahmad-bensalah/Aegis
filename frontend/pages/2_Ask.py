@@ -30,6 +30,20 @@ with st.sidebar:
         st.rerun()
 
 
+def describe_finding(code: str) -> str:
+    """Turn the API's finding codes into a sentence a reader understands."""
+    if code.startswith("redacted_instructions_in:"):
+        n = code.split(":")[1].split("_")[0]
+        return (f"{n} retrieved passage(s) contained text aimed at the assistant. "
+                "It was removed before the model read the passage.")
+    if code.startswith("input:"):
+        return f"Your question matched a suspicious pattern ({code[6:].replace('_', ' ')}); it was allowed but logged."
+    kind, _, detail = code.partition(":")
+    labels = {"markdown_image": "An image link", "external_link": "An external link", "external_url": "A URL",
+              "system_prompt_leak": "Text from the system instructions", "secret_in_output": "A credential-like value"}
+    return f"{labels.get(kind, kind)} was removed from the answer" + (f" ({detail})." if detail else ".")
+
+
 def render_answer(ans: dict) -> None:
     if ans["answered"]:
         st.markdown(ans["answer"])
@@ -44,13 +58,19 @@ def render_answer(ans: dict) -> None:
         meta.append(f"{ans['retrieval']['timings_ms'].get('total', 0):.0f} ms")
     st.caption(" · ".join(meta))
     if ans["citations"]:
-        with st.expander(f"Sources ({len(ans['citations'])})", expanded=True):
-            for c in ans["citations"]:
-                page = f", page {c['page_number']}" if c.get("page_number") else ""
-                st.markdown(f"**[{c['marker']}] {c['document_name']}{page}**")
-                st.caption(f"“{c['quote']}”")
-    if ans.get("security_findings"):
-        st.info("Security notes: " + "; ".join(ans["security_findings"]))
+        groups: dict[int, list[dict]] = {}
+        for c in ans["citations"]:
+            groups.setdefault(c["marker"], []).append(c)
+        with st.expander(f"Sources ({len(groups)})", expanded=True):
+            for marker, cites in sorted(groups.items()):
+                first = cites[0]
+                page = f", page {first['page_number']}" if first.get("page_number") else ""
+                st.markdown(f"**[{marker}] {first['document_name']}**{page}")
+                for c in cites:
+                    st.caption(f"“{c['quote']}”")
+    notes = [describe_finding(f) for f in ans.get("security_findings", [])]
+    if notes:
+        st.info("  \n".join(notes), icon=":material/shield:")
     if ans.get("evidence"):
         with st.expander("Retrieved passages and scores"):
             st.dataframe(

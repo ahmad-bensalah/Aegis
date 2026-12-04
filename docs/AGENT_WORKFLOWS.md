@@ -78,7 +78,7 @@ handler gets the authenticated principal from the runtime.
 |---|---|---|---|
 | Plan length | `agents.max_steps` | 8 | extra steps dropped, `plan_truncated` in the audit trail |
 | Tool calls per run | `agents.max_tool_calls` | 10 | remaining steps `skipped` |
-| Tool time | `agents.tool_timeout_seconds` | 20 s | step `timeout` |
+| Tool time | `agents.tool_timeout_seconds` | 60 s | step `timeout` |
 | Retries | `agents.tool_retries` | 1 | only for timeouts and provider errors |
 | Run time | `agents.run_timeout_seconds` | 180 s | run `failed` |
 | Graph steps | recursion limit `2 × max_steps + 10` | | run `failed` |
