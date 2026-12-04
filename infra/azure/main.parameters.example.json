@@ -1,0 +1,15 @@
+{
+  "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentParameters.json#",
+  "contentVersion": "1.0.0.0",
+  "parameters": {
+    "prefix": { "value": "aegis" },
+    "image": { "value": "<registry>.azurecr.io/aegis:0.1.0" },
+    "registryServer": { "value": "<registry>.azurecr.io" },
+    "entraAudience": { "value": "api://<api-app-registration-client-id>" },
+    "openAiAccountName": { "value": "<existing-azure-openai-account>" },
+    "chatDeployment": { "value": "<chat-deployment-name>" },
+    "embeddingDeployment": { "value": "<embedding-deployment-name>" },
+    "embeddingDimensions": { "value": 1536 },
+    "createSearch": { "value": true }
+  }
+}

@@ -1,0 +1,38 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+build/
+dist/
+
+# Tooling
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+coverage.xml
+htmlcov/
+
+# Secrets and local state
+.env
+.env.*
+!.env.example
+var/
+*.db
+*.db-wal
+*.db-shm
+
+# Generated results (keep the baseline)
+evaluation_results/*
+!evaluation_results/.gitkeep
+!evaluation_results/baseline.json
+
+# Editors / OS
+.idea/
+.vscode/
+.DS_Store
+
+# graphify local cache (graph.json is committed)
+graphify-out/cache/

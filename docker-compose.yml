@@ -1,0 +1,94 @@
+# Local stack, free to run: Ollama (models) + Aegis API + Streamlit UI (+ optional MCP server).
+#
+#   cp .env.example .env            # then set AEGIS_AUTH__LOCAL_JWT_SECRET
+#   docker compose up -d --build
+#   docker compose --profile mcp up -d mcp      # optional MCP server on :8001
+#   GPU: docker compose -f docker-compose.yml -f docker-compose.gpu.yml up -d
+#
+# Ports are bound to 127.0.0.1 only. Nothing here is meant to face the internet.
+
+x-aegis-security: &hardening
+  read_only: true
+  tmpfs: ["/tmp"]
+  cap_drop: ["ALL"]
+  security_opt: ["no-new-privileges:true"]
+
+services:
+  ollama:
+    image: ollama/ollama:0.40.20
+    volumes: ["ollama:/root/.ollama"]
+    healthcheck:
+      test: ["CMD", "ollama", "list"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+  ollama-init:
+    image: ollama/ollama:0.40.20
+    depends_on:
+      ollama: { condition: service_healthy }
+    environment:
+      OLLAMA_HOST: ollama:11434
+    entrypoint: ["/bin/sh", "-c", "ollama pull ${AEGIS_LLM__CHAT_MODEL:-qwen2.5:3b} && ollama pull ${AEGIS_EMBEDDINGS__MODEL:-nomic-embed-text}"]
+    restart: "no"
+
+  api:
+    build: .
+    image: aegis:local
+    <<: *hardening
+    env_file: .env
+    environment:
+      AEGIS_LLM__BASE_URL: http://ollama:11434/v1
+      AEGIS_EMBEDDINGS__BASE_URL: http://ollama:11434/v1
+      AEGIS_SECURITY__CORS_ORIGINS: '["http://localhost:8501","http://127.0.0.1:8501"]'
+    volumes: ["aegis-data:/var/lib/aegis"]
+    ports: ["127.0.0.1:8000:8000"]
+    depends_on:
+      ollama: { condition: service_healthy }
+      ollama-init: { condition: service_completed_successfully }
+    stop_grace_period: 20s
+    restart: unless-stopped
+
+  ui:
+    image: aegis:local
+    <<: *hardening
+    # Streamlit reads .streamlit/config.toml from the working directory.
+    working_dir: /app/frontend
+    command: ["streamlit", "run", "Home.py", "--server.address=0.0.0.0", "--server.port=8501"]
+    environment:
+      AEGIS_API_URL: http://api:8000
+    ports: ["127.0.0.1:8501:8501"]
+    depends_on:
+      api: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8501/_stcore/health', timeout=4)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+    restart: unless-stopped
+
+  mcp:
+    profiles: ["mcp"]
+    image: aegis:local
+    <<: *hardening
+    env_file: .env
+    command: ["python", "-m", "app.mcp", "--transport", "streamable-http", "--host", "0.0.0.0", "--port", "8001"]
+    environment:
+      AEGIS_LLM__BASE_URL: http://ollama:11434/v1
+      AEGIS_EMBEDDINGS__BASE_URL: http://ollama:11434/v1
+      AEGIS_MCP__PUBLIC_URL: http://127.0.0.1:8001/mcp
+    # Shares the API's data volume. Chroma is not built for two writer processes; the MCP
+    # tools only read, but documents uploaded after the MCP server started may need a
+    # restart of this service to show up. With Azure AI Search this caveat disappears.
+    volumes: ["aegis-data:/var/lib/aegis"]
+    ports: ["127.0.0.1:8001:8001"]
+    healthcheck:
+      disable: true
+    depends_on:
+      api: { condition: service_healthy }
+    restart: unless-stopped
+
+volumes:
+  ollama:
+  aegis-data:

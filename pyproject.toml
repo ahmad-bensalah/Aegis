@@ -1,0 +1,91 @@
+[build-system]
+requires = ["hatchling>=1.25"]
+build-backend = "hatchling.build"
+
+[project]
+name = "aegis"
+version = "0.1.0"
+description = "Aegis: a secure, multi-tenant agentic RAG platform"
+readme = "README.md"
+requires-python = ">=3.11,<3.13"
+license = { text = "MIT" }
+authors = [{ name = "Aegis contributors" }]
+dependencies = [
+    "fastapi>=0.165,<1.0",
+    "uvicorn[standard]>=0.55,<1.0",
+    "python-multipart>=0.0.34,<0.1",
+    "pydantic>=2.14,<3.0",
+    "pydantic-settings>=2.16,<3.0",
+    "sqlalchemy>=2.1,<2.2",
+    "openai>=3.63,<4.0",
+    "langgraph>=1.2,<2.0",
+    "mcp>=2.3,<3.0",
+    "chromadb>=1.5,<2.0",
+    "rank-bm25>=0.2.2,<0.3",
+    "numpy>=2.0,<3.0",
+    "pypdf>=7.2,<8.0",
+    "python-docx>=1.2,<2.0",
+    "PyJWT[crypto]>=2.15,<3.0",
+    "structlog>=26.1",
+    "opentelemetry-sdk>=1.45,<2.0",
+    "opentelemetry-exporter-otlp-proto-http>=1.45,<2.0",
+    "httpx>=0.29,<1.0",
+]
+
+[project.optional-dependencies]
+azure = [
+    "azure-search-documents>=12.1,<13.0",
+    "azure-identity>=1.27,<2.0",
+    "azure-keyvault-secrets>=4.12,<5.0",
+]
+local-rerank = ["sentence-transformers>=6.3,<7.0"]
+ui = ["streamlit>=1.68,<2.0"]
+dev = [
+    "pytest>=9.2,<10.0",
+    "pytest-cov>=7.0",
+    "ruff>=0.17,<0.18",
+    "mypy>=2.4,<3.0",
+    "bandit>=1.9,<2.0",
+    "pip-audit>=2.9",
+]
+screenshots = ["playwright>=1.65,<2.0"]
+
+[project.scripts]
+aegis-api = "app.main:run"
+aegis-mcp = "app.mcp.__main__:main"
+aegis-eval = "app.evaluation.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["app"]
+
+[tool.ruff]
+line-length = 110
+target-version = "py311"
+extend-exclude = ["data", "frontend/.streamlit"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "S", "SIM", "RUF"]
+ignore = ["S101", "B008", "RUF012"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S105", "S106", "S108"]
+"scripts/**" = ["S603", "S607"]
+
+[tool.mypy]
+python_version = "3.11"
+ignore_missing_imports = true
+warn_unused_ignores = true
+check_untyped_defs = true
+plugins = ["pydantic.mypy"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"
+markers = [
+    "integration: exercises several layers through the HTTP API",
+    "ollama: needs a running Ollama server (skipped otherwise)",
+    "azure: needs Azure credentials (skipped otherwise)",
+]
+
+[tool.bandit]
+exclude_dirs = ["tests", "frontend"]

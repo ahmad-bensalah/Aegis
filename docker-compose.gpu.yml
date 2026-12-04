@@ -1,0 +1,10 @@
+# Optional override: give Ollama the NVIDIA GPU (needs the NVIDIA Container Toolkit).
+services:
+  ollama:
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
