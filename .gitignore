@@ -34,5 +34,5 @@ evaluation_results/*
 .vscode/
 .DS_Store
 
-# graphify local cache (graph.json is committed)
-graphify-out/cache/
+# graphify knowledge graph (local only)
+graphify-out/
