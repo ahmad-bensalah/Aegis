@@ -11,12 +11,21 @@ from typing import Any
 
 import openai
 
-from app.core.config import Settings
+from app.core.config import Settings, langsmith_enabled
 from app.core.exceptions import ConfigurationError
 from app.llm.base import LLMProvider
 from app.llm.openai_chat import OpenAIChatProvider
 
 AZURE_COGNITIVE_SCOPE = "https://cognitiveservices.azure.com/.default"
+
+
+def traced(client: Any) -> Any:
+    """Wrap an OpenAI client for LangSmith tracing when LANGSMITH_TRACING=true (no-op otherwise)."""
+    if not langsmith_enabled():
+        return client
+    from langsmith.wrappers import wrap_openai
+
+    return wrap_openai(client)
 
 
 def build_azure_openai_client(settings: Settings) -> openai.AzureOpenAI:
@@ -35,12 +44,12 @@ def build_azure_openai_client(settings: Settings) -> openai.AzureOpenAI:
         except ImportError as exc:  # pragma: no cover - optional extra
             raise ConfigurationError("Entra ID auth for Azure OpenAI needs the 'azure' extra") from exc
         provider = get_bearer_token_provider(DefaultAzureCredential(), AZURE_COGNITIVE_SCOPE)
-        return openai.AzureOpenAI(azure_ad_token_provider=provider, **common)
+        return traced(openai.AzureOpenAI(azure_ad_token_provider=provider, **common))
     if cfg.api_key is None:
         raise ConfigurationError(
             "Azure OpenAI needs AEGIS_AZURE_OPENAI__API_KEY or AEGIS_AZURE_OPENAI__USE_ENTRA_ID=true"
         )
-    return openai.AzureOpenAI(api_key=cfg.api_key.get_secret_value(), **common)
+    return traced(openai.AzureOpenAI(api_key=cfg.api_key.get_secret_value(), **common))
 
 
 def build_llm(settings: Settings) -> LLMProvider | None:
@@ -61,11 +70,13 @@ def build_llm(settings: Settings) -> LLMProvider | None:
             temperature=cfg.temperature,
             max_tokens=cfg.max_output_tokens,
         )
-    client = openai.OpenAI(
-        base_url=cfg.base_url,
-        api_key=cfg.api_key.get_secret_value(),
-        timeout=cfg.timeout_seconds,
-        max_retries=cfg.max_retries,
+    client = traced(
+        openai.OpenAI(
+            base_url=cfg.base_url,
+            api_key=cfg.api_key.get_secret_value(),
+            timeout=cfg.timeout_seconds,
+            max_retries=cfg.max_retries,
+        )
     )
     return OpenAIChatProvider(
         client,

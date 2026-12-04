@@ -3,6 +3,11 @@ SQLite in a temp dir, and either no LLM (extractive mode) or a scripted FakeLLM.
 
 from __future__ import annotations
 
+import os
+
+# Never send test runs to LangSmith, even if a developer's .env enables tracing.
+os.environ["LANGSMITH_TRACING"] = "false"
+
 from collections.abc import Callable, Iterator
 from pathlib import Path
 from typing import Any

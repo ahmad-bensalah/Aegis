@@ -16,6 +16,7 @@ cost is wasted work, not inconsistent state.
 
 from __future__ import annotations
 
+import contextvars
 import json
 import time
 from concurrent.futures import ThreadPoolExecutor
@@ -112,7 +113,9 @@ class ToolRegistry:
             raise ApprovalRequired(spec, args)
         start = time.perf_counter()
         with span("agent.tool", tool=name, risk=spec.risk) as s:
-            future = self._pool.submit(spec.handler, ctx, args)
+            # Run in a copy of the caller's context so request ids, OpenTelemetry spans and
+            # LangSmith run trees follow the call into the worker thread.
+            future = self._pool.submit(contextvars.copy_context().run, spec.handler, ctx, args)
             try:
                 result: ToolResult = future.result(timeout=self.timeout)
             except FutureTimeout as exc:

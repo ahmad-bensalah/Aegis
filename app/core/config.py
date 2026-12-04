@@ -225,6 +225,35 @@ class Settings(BaseSettings):
         return self
 
 
+TRACING_ENV_PREFIXES = ("LANGSMITH_", "LANGCHAIN_")
+
+
+def export_tracing_env(env_file: str = ".env") -> None:
+    """Copy LangSmith settings from .env into the process environment (opt-in tracing).
+
+    LangGraph and the LangSmith SDK read ``LANGSMITH_*`` from ``os.environ`` only. Values
+    already set in the environment win. Nothing happens if the file or the keys are absent.
+    """
+    import os
+
+    from dotenv import dotenv_values
+
+    if not os.path.isfile(env_file):
+        return
+    for key, value in dotenv_values(env_file).items():
+        if value and key.startswith(TRACING_ENV_PREFIXES) and key not in os.environ:
+            os.environ[key] = value
+
+
+def langsmith_enabled() -> bool:
+    import os
+
+    return os.environ.get("LANGSMITH_TRACING", "").lower() == "true" and bool(
+        os.environ.get("LANGSMITH_API_KEY")
+    )
+
+
 @lru_cache
 def get_settings() -> Settings:
+    export_tracing_env()
     return Settings()

@@ -41,6 +41,17 @@ docker run -d -p 16686:16686 -p 4318:4318 jaegertracing/all-in-one
 AEGIS_OBSERVABILITY__TRACE_EXPORTER=otlp AEGIS_OBSERVABILITY__OTLP_ENDPOINT=http://localhost:4318/v1/traces uvicorn app.main:app
 ```
 
+## LangSmith (optional)
+
+Set `LANGSMITH_API_KEY`, `LANGSMITH_TRACING=true` and `LANGSMITH_PROJECT` in `.env`. Each agent
+run then appears in LangSmith as one trace: the LangGraph root, the `guard`, `plan`, `act` and
+`synthesize` nodes, the routing decisions, and every model call (the OpenAI client is wrapped
+with `langsmith.wrappers.wrap_openai`). Tool calls run in worker threads with a copy of the
+caller's context, so their model calls nest under the right run.
+
+LangSmith receives prompts, state and document text. Keep it for demo data; Aegis' own logs
+stay content-free by default. The test suite forces `LANGSMITH_TRACING=false`.
+
 ## Cost
 
 `app/llmops/cost_tracking.py` prices each call as
